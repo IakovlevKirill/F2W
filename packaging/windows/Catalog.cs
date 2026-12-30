@@ -92,7 +92,7 @@ partial class F2W {
     void HomePage(bool alternate=false){
         var series=local.Where(r=>S(r,"name").StartsWith("Повелитель")||S(r,"catalogTitle").StartsWith("Overlord")).OrderBy(r=>N(Saved(r),"season")).ThenBy(r=>N(Saved(r),"episode")).ToList();
         bool useAnime=series.Count>0&&!alternate;
-        var feature=useAnime?series.FirstOrDefault(r=>N(prefs,Key(r))>1)??series[0]:local.FirstOrDefault(r=>Key(r)=="ok-7297997474550-1-480"||S(r,"name").StartsWith("Банши"));
+        var feature=useAnime?series.OrderByDescending(r=>N(prefs,"seen."+Key(r))).First():local.FirstOrDefault(r=>Key(r)=="ok-7297997474550-1-480"||S(r,"name").StartsWith("Банши"));
         ContinueTile();
         var hero=new Grid{Height=310};
         var art=Poster(useAnime?overlordBanner:banner,Double.NaN,310,22);
@@ -105,11 +105,17 @@ partial class F2W {
             Single(title,52,ink,true),Gap(Text(info,15,ink),0,3,0,12));
         var buttons=Across();
         if(feature!=null){
+            var heroPlay=Clickable(new Grid(),()=>Play(feature),Brushes.Transparent,22,L("Смотреть"));
+            heroPlay.VerticalAlignment=VerticalAlignment.Stretch;
+            hero.Children.Add(heroPlay);
+        }
+        if(feature!=null){
             content.Children.Add(Gap(Text(S(feature,"name"),15),0,0,0,14));
             var play=Clickable(Across(Icon("play",Brushes.Black,18),Gap(Text(L(N(prefs,Key(feature))>1?"Продолжить":"Смотреть"),15,Brushes.Black,true),9)),()=>Play(feature),blue,22);
             play.Padding=new Thickness(22,0,22,0);play.Height=43;
             buttons.Children.Add(Gap(play,0,0,12));
         }
+        foreach(UIElement label in content.Children)label.IsHitTestVisible=false;
         var find=useAnime?ActionBtn(L("Серии")+"  ·  "+series.Count,()=>ShowSeries(title,series)):
             Btn(L(feature==null?"Найти сериал":"Найти серии"),()=>Find(title),feature==null);
         find.Height=43;find.Tag=new CornerRadius(22);buttons.Children.Add(find);content.Children.Add(buttons);
@@ -187,7 +193,13 @@ partial class F2W {
                 }else await Call("download",S(f,"id"));
                 await Navigate("Загрузки");
             });
-            body.Children.Add(Gap(Box(Split(btn,Gap(Text(L("Серия")+" "+S(f,"number"),15,ink,true),10),true),12,9),0,0,0,7));
+            var title=Gap(Text(L("Серия")+" "+S(f,"number"),15,ink,true),10);
+            if(ready){
+                btn.Content=Split(Gap(Text(L(queued?"Загрузки":"Смотреть"),13,blue,true),16),title,true);
+                btn.HorizontalContentAlignment=HorizontalAlignment.Stretch;btn.Background=card;
+                btn.Padding=new Thickness(9,15,20,15);
+                body.Children.Add(Gap(btn,0,0,0,7));
+            }else body.Children.Add(Gap(Box(Split(btn,title,true),12,9),0,0,0,7));
         }
     }
 }

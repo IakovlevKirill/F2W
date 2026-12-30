@@ -18,7 +18,7 @@ partial class F2W {
     int trackIndex;
     WindowState previousState;
     Slider timeline,volume;
-    Button toggle,sound,skip,forward,settings;
+    Button toggle,sound,skip,previous,forward,settings;
     Popup options;
     TextBlock played,length;
     FrameworkElement playerHead,playerBar;
@@ -30,9 +30,27 @@ partial class F2W {
         var k=Scope+i;
         return prefs.ContainsKey(k)?(int)N(prefs,k):i==0?0:90;
     }
-    Row NextFile(){
+    Row Neighbor(string direction){
         var latest=local.FirstOrDefault(x=>Key(x)==playing)??currentVideo;
-        return local.FirstOrDefault(x=>Key(x)==S(latest,"nextKey"));
+        return local.FirstOrDefault(x=>Key(x)==S(latest,direction));
+    }
+    Row NextFile(){return Neighbor("nextKey");}
+    Row PreviousFile(){return Neighbor("previousKey");}
+    void UpdateNeighbors(){
+        bool serial=currentVideo.ContainsKey("nextKey")||currentVideo.ContainsKey("previousKey")||
+            (currentVideo.ContainsKey("saved")&&Saved(currentVideo).ContainsKey("episode"));
+        previous.Visibility=forward.Visibility=serial?Visibility.Visible:Visibility.Collapsed;
+        previous.IsEnabled=PreviousFile()!=null;
+        forward.IsEnabled=NextFile()!=null;
+    }
+    Task BackFromVideo(){
+        var saved=currentVideo.ContainsKey("saved")?Saved(currentVideo):null;
+        if(saved==null||!saved.ContainsKey("episode"))return Navigate("Медиатека");
+        var files=local.Where(r=>S(Saved(r),"group")==S(saved,"group"))
+            .OrderBy(r=>N(Saved(r),"season")).ThenBy(r=>N(Saved(r),"episode")).ToList();
+        if(files.Count==0)return Navigate("Медиатека");
+        ShowSeries(L(S(saved,"title")),files,playing);
+        return Task.FromResult(0);
     }
     static string Clock(double time){return TimeSpan.FromSeconds(Math.Max(0,time)).ToString(@"h\:mm\:ss");}
     double Speed {get{return prefs.ContainsKey("rate")?N(prefs,"rate"):1;}}
@@ -107,8 +125,11 @@ partial class F2W {
         if(action==1)Seek(Interval(0)+Interval(1));
         if(action==2){
             finished=true;var next=NextFile();
-            if(next!=null)Play(next,true);else await Navigate("Медиатека");
+            if(next!=null)Play(next,true);else await BackFromVideo();
         }
+    }
+    void Previous(){
+        var previousFile=PreviousFile();if(previousFile!=null)Play(previousFile);
     }
     void Next(){
         var next=NextFile();if(next!=null)Play(next);
@@ -120,13 +141,14 @@ partial class F2W {
             case Keys.F:case Keys.F11:if(!e.IsRepeat)FullScreen();break;
             case Keys.Space:if(!e.IsRepeat)TogglePlayback();break;
             case Keys.M:if(!e.IsRepeat)Mute();break;
+            case Keys.P:if(!e.IsRepeat)Previous();break;
             case Keys.N:if(!e.IsRepeat)Next();break;
             case Keys.S:if(!e.IsRepeat)await Guard(SkipNow);break;
             case Keys.Left:Seek(video.Position.TotalSeconds-10);break;
             case Keys.Right:Seek(video.Position.TotalSeconds+10);break;
             case Keys.Up:volume.Value=Math.Min(1,volume.Value+.05);break;
             case Keys.Down:volume.Value=Math.Max(0,volume.Value-.05);break;
-            case Keys.Escape:if(full)FullScreen();else await Guard(()=>Navigate("Медиатека"));break;
+            case Keys.Escape:if(full)FullScreen();else await Guard(BackFromVideo);break;
             default:return;
         }
         e.Handled=true;
@@ -140,7 +162,7 @@ partial class F2W {
         var action=SkipAction();
         skip.Visibility=action==0?Visibility.Collapsed:Visibility.Visible;
         if(action>0)skip.Content=Text(L(action==1?"Пропустить заставку":"Пропустить титры"),13,Brushes.Black,true);
-        forward.Visibility=NextFile()==null?Visibility.Collapsed:Visibility.Visible;
+        UpdateNeighbors();
         bool hide=full&&!paused&&!options.IsOpen&&!playerBar.IsMouseOver&&!playerHead.IsMouseOver&&(DateTime.UtcNow-lastMotion).TotalSeconds>3;
         playerHead.Visibility=playerBar.Visibility=hide?Visibility.Hidden:Visibility.Visible;
     }
@@ -226,7 +248,7 @@ partial class F2W {
             content.Children.Add(Gap(Split(input,Text(L(labels[i])),true),0,9));
         }
         content.Children.Add(Gap(Text(L("Интервалы в секундах для этого сезона или видео. Ноль отключает пропуск."),12,muted),0,9,0,15));
-        content.Children.Add(Text(L("Пробел — пауза · ← → 10 с · ↑ ↓ звук · F экран · M без звука · N далее · S пропуск"),13,muted));
+        content.Children.Add(Text(L("Пробел — пауза · ← → 10 с · ↑ ↓ звук · F экран · M без звука · P назад · N далее · S пропуск"),13,muted));
         options.Child=Box(new ScrollViewer{Content=content,MaxHeight=Math.Max(320,ActualHeight-175),VerticalScrollBarVisibility=ScrollBarVisibility.Auto},16,18,BrushOf("#27282D"));
         options.IsOpen=true;
     }
@@ -247,7 +269,7 @@ partial class F2W {
         };
         var layer=new Grid{Background=Brushes.Black};
         layer.MouseLeftButtonDown+=(s,e)=>{if(e.ClickCount==2)FullScreen();};
-        var head=Split(Gap(Btn("‹   "+L("Назад"),()=>Navigate("Медиатека")),0,0,18),Single(S(r,"name"),16,ink,true));
+        var head=Split(Gap(Btn("‹   "+L("Назад"),BackFromVideo),0,0,18),Single(S(r,"name"),16,ink,true));
         playerHead=Box(Split(Gap(Text(VideoInfo(r),13,muted),12),head,true),0,12,BrushOf("#B0000000"));
         playerHead.VerticalAlignment=VerticalAlignment.Top;
         timeline=new Slider{Template=(ControlTemplate)Resources["Timeline"],Maximum=Math.Max(1,duration),IsMoveToPointEnabled=true};
@@ -259,19 +281,30 @@ partial class F2W {
         volume=new Slider{Template=(ControlTemplate)Resources["Timeline"],Width=98,Maximum=1,Value=prefs.ContainsKey("volume")?N(prefs,"volume"):.8,IsMoveToPointEnabled=true};
         video.Volume=volume.Value;
         volume.ValueChanged+=(s,e)=>{if(video!=player)return;if(video.IsMuted)Mute();video.Volume=volume.Value;prefs["volume"]=volume.Value;};
-        forward=Round("next",Next,L("Следующая"));
+        previous=Round("previousEpisode",Previous,L("Предыдущая серия")+" (P)");
+        forward=Round("nextEpisode",Next,L("Следующая серия")+" (N)");
+        UpdateNeighbors();
         settings=Round("Настройки",PlayerOptions,L("Воспроизведение"));
         options=new Popup{PlacementTarget=settings,Placement=PlacementMode.Top,StaysOpen=false,AllowsTransparency=true,Width=420};
         options.Closed+=(s,e)=>Save();
-        var actions=Across(toggle,Gap(ActionBtn("−10",()=>Seek(player.Position.TotalSeconds-10)),10),
+        var actions=Across(previous,Gap(toggle,10),Gap(ActionBtn("−10",()=>Seek(player.Position.TotalSeconds-10)),10),
             Gap(ActionBtn("+10",()=>Seek(player.Position.TotalSeconds+10)),7),Gap(forward,10),Gap(sound,16),Gap(volume,8));
         var controls=Split(Across(settings,Gap(Round("full",FullScreen,L("На весь экран")),10)),actions,true);
         playerBar=Box(Stack(seek,Gap(controls,0,8)),0,14,BrushOf("#C0000000"));
         playerBar.VerticalAlignment=VerticalAlignment.Bottom;
         skip=Btn("",SkipNow,true);skip.Visibility=Visibility.Collapsed;
         skip.HorizontalAlignment=HorizontalAlignment.Right;skip.VerticalAlignment=VerticalAlignment.Bottom;
-        layer.Children.Add(player);layer.Children.Add(playerHead);layer.Children.Add(playerBar);layer.Children.Add(Gap(skip,0,0,20,119));
-        body.Children.Add(layer);
+        var opening=Stack(Single(S(r,"name"),18,ink,true),Gap(Text(L("Открываем видео…"),13,blue),0,6));
+        opening.HorizontalAlignment=HorizontalAlignment.Center;opening.IsHitTestVisible=false;
+        foreach(FrameworkElement child in opening.Children)child.HorizontalAlignment=HorizontalAlignment.Center;
+        player.Opacity=0;
+        player.MediaOpened+=(s,e)=>{
+            if(video!=player)return;
+            FadeTo(player,1,170);FadeTo(opening,0,130);
+        };
+        player.MediaFailed+=(s,e)=>opening.Visibility=Visibility.Collapsed;
+        layer.Children.Add(player);layer.Children.Add(opening);layer.Children.Add(playerHead);layer.Children.Add(playerBar);layer.Children.Add(Gap(skip,0,0,20,119));
+        layer.Opacity=0;body.Children.Add(layer);FadeTo(layer,1,140);
         FitPlayer();persisted=at??(reset?0:N(prefs,playing));
         OpenSource(path,persisted);
     }

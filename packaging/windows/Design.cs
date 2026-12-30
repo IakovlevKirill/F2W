@@ -7,6 +7,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Input;
 using Row=System.Collections.Generic.Dictionary<string,object>;
 using System.Runtime.InteropServices;
@@ -19,6 +20,8 @@ partial class F2W {
         return new LinearGradientBrush((Color)ColorConverter.ConvertFromString(a),(Color)ColorConverter.ConvertFromString(b),angle);
     }
     static readonly Dictionary<string,string> paths=new Dictionary<string,string>{
+        {"previousEpisode","M5,4 V20 M19,4 L8,12 19,20 Z"},
+        {"nextEpisode","M19,4 V20 M5,4 L16,12 5,20 Z"},
         {"volume","M2,9 H6 L12,4 V20 L6,15 H2 Z M16,8 Q20,12 16,16 M19,5 Q26,12 19,19"},
         {"mute","M2,9 H6 L12,4 V20 L6,15 H2 Z M16,9 L22,15 M16,15 L22,9"},
         {"full","M3,9 V3 H9 M15,3 H21 V9 M21,15 V21 H15 M9,21 H3 V15"},
@@ -65,10 +68,24 @@ partial class F2W {
         return new Border{Child=child,Background=fill??card,CornerRadius=new CornerRadius(radius),Padding=new Thickness(pad)};
     }
     Border Rule(){return new Border{Height=1,Background=rule};}
+    static void FadeTo(UIElement item,double target,int milliseconds){
+        var from=item.Opacity;
+        item.Opacity=target;
+        if(!SystemParameters.ClientAreaAnimation)return;
+        item.BeginAnimation(UIElement.OpacityProperty,new DoubleAnimation(from,target,TimeSpan.FromMilliseconds(milliseconds)){
+            EasingFunction=new QuadraticEase{EasingMode=EasingMode.EaseOut},FillBehavior=FillBehavior.Stop
+        });
+    }
+    static void Hover(Button button,double target){
+        var tint=button.Template.FindName("tint",button) as Border;
+        if(tint!=null)FadeTo(tint,target,140);
+    }
     Button Tap(UIElement child,Func<Task> fn,Brush bg=null,double radius=11,string help=null){
         var b=new Button{Content=child,Template=(ControlTemplate)Resources["Button"],Background=bg??Brushes.Transparent,
             Tag=new CornerRadius(radius),Cursor=Cursors.Hand,HorizontalContentAlignment=HorizontalAlignment.Stretch,VerticalAlignment=VerticalAlignment.Center};
         if(help!=null){b.ToolTip=help;System.Windows.Automation.AutomationProperties.SetName(b,help);}
+        b.MouseEnter+=(s,e)=>Hover(b,1);
+        b.MouseLeave+=(s,e)=>Hover(b,0);
         b.Click+=async (sender,args)=>{b.IsEnabled=false;await Guard(fn);b.IsEnabled=true;};
         return b;
     }

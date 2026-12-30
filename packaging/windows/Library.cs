@@ -122,7 +122,7 @@ partial class F2W {
             }
         }
     }
-    void ShowSeries(string name,List<Row> files){
+    void ShowSeries(string name,List<Row> files,string focusKey=null){
         Clear("Медиатека");Back(()=>Navigate("Медиатека"));
         var start=ActionBtn(L("Смотреть с первой серии"),()=>Play(files[0],true),true);
         start.HorizontalAlignment=HorizontalAlignment.Left;
@@ -133,7 +133,11 @@ partial class F2W {
             foreach(var file in group){
                 var item=Stack(Single(S(file,"name"),15,ink,true),Gap(Text(VideoInfo(file),13,muted),0,4));
                 if(N(file,"duration")>0&&N(prefs,Key(file))>0)item.Children.Add(Gap(Meter(N(prefs,Key(file))/N(file,"duration"),blue),0,8));
-                body.Children.Add(Gap(Clickable(Gap(Split(Gap(Icon("play",blue),20,0,5),item,true),18,13,18,13),()=>Play(file),card),0,0,0,8));
+                bool last=Key(file)==focusKey;
+                var episode=Clickable(Gap(Split(Gap(Icon("play",blue),20,0,5),item,true),18,13,18,13),
+                    ()=>Play(file),last?BrushOf("#243F99EF"):card);
+                body.Children.Add(Gap(episode,0,0,0,8));
+                if(last)episode.Loaded+=(s,e)=>episode.BringIntoView();
             }
         }
     }

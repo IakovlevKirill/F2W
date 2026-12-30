@@ -24,7 +24,14 @@ static class PlayerTest {
         var json=File.ReadAllText(Path.Combine(directory,"sample.json"));
         var row=(Row)new System.Web.Script.Serialization.JavaScriptSerializer().DeserializeObject(json);
         row["name"]=row["title"];row["directory"]=directory;
-        var local=(List<Row>)Field("local");local.Add(row);
+        var local=(List<Row>)Field("local");
+        row["saved"]=new Row{{"group","qa"},{"title","QA"},{"episode",1},{"season",1}};
+        row["nextKey"]="sample2";local.Add(row);
+        var second=new Row(row);
+        second.Remove("nextKey");second["previousKey"]="sample";second["key"]="sample2";
+        second["saved"]=new Row{{"group","qa"},{"title","QA"},{"episode",2},{"season",1}};
+        File.Copy(Path.Combine(directory,"sample.mp4"),Path.Combine(directory,"sample2.mp4"));
+        local.Add(second);
         await Task.Delay(150);
         Stage("Play");Call("Play",local[0],false,null);
         var video=(MediaElement)Field("video");
@@ -43,6 +50,13 @@ static class PlayerTest {
         await Task.Delay(250);
         Check(video.Position.TotalSeconds>.5,"Seek");
         Console.WriteLine("WPF MediaOpened and seek OK");
+        Check(!((Button)Field("previous")).IsEnabled && ((Button)Field("forward")).IsEnabled,"First");
+        Call("Next");Check((string)Field("playing")=="sample2","Next");
+        Check(((Button)Field("previous")).IsEnabled && !((Button)Field("forward")).IsEnabled,"Last");
+        Call("Previous");Check((string)Field("playing")=="sample","Previous");
+        await (Task)Call("BackFromVideo");
+        Check((string)Field("page")=="Медиатека" && Field("video")==null,"Return");
+        Console.WriteLine("Previous, next, boundaries and return to episodes OK");
     }
     [STAThread] public static int Main(){
         var log=new StreamWriter(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"player.log")){AutoFlush=true};

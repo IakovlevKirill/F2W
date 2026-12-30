@@ -4,13 +4,14 @@
       <Border CornerRadius="{Binding Tag,RelativeSource={RelativeSource TemplatedParent}}" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
         <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
       </Border>
-      <Border x:Name="tint" IsHitTestVisible="False" CornerRadius="{Binding Tag,RelativeSource={RelativeSource TemplatedParent}}"/>
+      <Border x:Name="focus" IsHitTestVisible="False" CornerRadius="{Binding Tag,RelativeSource={RelativeSource TemplatedParent}}"/>
+      <Border x:Name="tint" Background="#16B4D7FF" Opacity="0" IsHitTestVisible="False" CornerRadius="{Binding Tag,RelativeSource={RelativeSource TemplatedParent}}"/>
     </Grid>
     <ControlTemplate.Triggers>
-      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="tint" Property="Background" Value="#13FFFFFF"/></Trigger>
+
       <Trigger Property="IsKeyboardFocused" Value="True">
-        <Setter TargetName="tint" Property="BorderBrush" Value="#90C3FF"/>
-        <Setter TargetName="tint" Property="BorderThickness" Value="1"/>
+        <Setter TargetName="focus" Property="BorderBrush" Value="#90C3FF"/>
+        <Setter TargetName="focus" Property="BorderThickness" Value="1"/>
       </Trigger>
       <Trigger Property="IsPressed" Value="True"><Setter TargetName="tint" Property="Background" Value="#30000000"/></Trigger>
       <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5"/></Trigger>
