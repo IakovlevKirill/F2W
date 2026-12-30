@@ -47,11 +47,23 @@ jobs:
           path: .local/windows-*.png
           include-hidden-files: true
           if-no-files-found: error
+      - name: Prepare isolated player test
+        run: |
+          Expand-Archive .local\F2W-0.8.0-Windows-x64.zip .local\qa
+          Move-Item .local\qa\F2W .local\player-test
       - name: Check Windows tools and verify a local video
         timeout-minutes: 5
         run: |
           & .\.local\windows\node.exe packaging/windows/check.mjs
           if ($LASTEXITCODE) {throw 'Media validation failed'}
+      - name: Check packaged WPF player
+        timeout-minutes: 2
+        run: |
+          $fw = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
+          & "$fw\csc.exe" /nologo /target:exe /platform:x64 /codepage:65001 /out:.local\player-test\Test.exe /r:"$fw\WPF\PresentationCore.dll" /r:"$fw\WPF\PresentationFramework.dll" /r:"$fw\WPF\WindowsBase.dll" /r:System.Xaml.dll packaging\windows\PlayerTest.cs
+          if ($LASTEXITCODE) {throw 'Test harness compile failed'}
+          & .\.local\player-test\Test.exe
+          if ($LASTEXITCODE) {throw 'Player smoke test failed'}
       - uses: actions/upload-artifact@v4
         with:
           name: F2W-Windows

@@ -1,4 +1,4 @@
-import {mkdtemp,rm} from 'node:fs/promises'
+import {mkdtemp,rm,mkdir,copyFile,writeFile} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {pathToFileURL} from 'node:url'
@@ -31,6 +31,14 @@ try {
   assert.equal(streams.length,1)
   assert.equal(streams[0].tags.language,'eng')
   console.log('Verified secondary audio stream')
+  if(process.env.GITHUB_ACTIONS==='true'){
+    const folder=join(cwd,'.local','player-test','F2W Data','.data','library')
+    await mkdir(folder,{recursive:true})
+    await copyFile(result.path,join(folder,'sample.mp4'))
+    await writeFile(join(folder,'sample.json'),JSON.stringify({
+      key:'sample',title:'Sample',status:'ready',tracks:result.tracks,duration:result.duration,size:result.size
+    }))
+  }
 } finally {
   process.chdir(cwd)
   await rm(dir,{recursive:true,force:true})
