@@ -8,7 +8,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using Row=System.Collections.Generic.Dictionary<string,object>;
 
-[assembly: System.Reflection.AssemblyVersion("0.8.1.0")]
+[assembly: System.Reflection.AssemblyVersion("0.8.2.0")]
 partial class F2W {
     static readonly string current=typeof(F2W).Assembly.GetName().Version.ToString(3);
     static string platform {get{return portable?"portable":"setup";}}

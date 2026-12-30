@@ -14,9 +14,9 @@ foreach ($kind in @('setup','portable')) {
     Copy-Item ".local\F2W-$version-Windows-x64.zip" $file
   }
   # Start from the last published updater, including its portable ZIP allowlist.
-  $old = if ($kind -eq 'setup') {'F2W-0.8.0-Windows-x64-Setup.exe'} else {'F2W-0.8.0-Windows-x64.zip'}
-  $hash = if ($kind -eq 'setup') {'b7fe717a6f7494d5654568fb70de346941888db91d6be1dff4b9292bb3c7d3ee'} else {'ed1e837df18cfd11bca7635a8701ec7f71985be95ce2093be3bc65e649b0980a'}
-  Invoke-WebRequest "https://github.com/IakovlevKirill/F2W/releases/download/v0.8.0/$old" -OutFile "$stage\$old" -MaximumRetryCount 2
+  $old = if ($kind -eq 'setup') {'F2W-0.8.1-Windows-x64-Setup.exe'} else {'F2W-0.8.1-Windows-x64.zip'}
+  $hash = if ($kind -eq 'setup') {'171576dfe85e544455650343fd1a66200afeda98a721391673e10ef8a8b22bb6'} else {'425ecaaf955250befb3cd39d13dd3bbfe2b45e8de8a4087fcd2dd719ebc4e97e'}
+  Invoke-WebRequest "https://github.com/IakovlevKirill/F2W/releases/download/v0.8.1/$old" -OutFile "$stage\$old" -MaximumRetryCount 2
   if ((Get-FileHash "$stage\$old").Hash -ne $hash) { throw 'Incorrect baseline digest' }
   if ($kind -eq 'setup') {
     $base = Start-Process "$stage\$old" -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -PassThru
@@ -26,7 +26,7 @@ foreach ($kind in @('setup','portable')) {
     $location = "$stage\prior\F2W"
     $state = "$location\F2W Data"
   }
-  if ([Reflection.AssemblyName]::GetAssemblyName("$location\F2W.exe").Version.ToString(3) -ne '0.8.0') { throw 'Incorrect baseline version' }
+  if ([Reflection.AssemblyName]::GetAssemblyName("$location\F2W.exe").Version.ToString(3) -ne '0.8.1') { throw 'Incorrect baseline version' }
   New-Item -ItemType Directory -Force $state | Out-Null
   Set-Content "$state\keep.txt" 'fixture'
   Copy-Item "$location\F2WUpdater.exe" $stage

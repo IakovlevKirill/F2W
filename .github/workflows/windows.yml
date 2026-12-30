@@ -49,7 +49,7 @@ jobs:
           if-no-files-found: error
       - name: Prepare isolated player test
         run: |
-          Expand-Archive .local\F2W-0.8.1-Windows-x64.zip .local\qa
+          Expand-Archive .local\F2W-0.8.2-Windows-x64.zip .local\qa
           Move-Item .local\qa\F2W .local\player-test
       - name: Check Windows tools and verify a local video
         timeout-minutes: 5
@@ -76,6 +76,6 @@ jobs:
           name: F2W-Windows
           path: |
             .local/F2W-Windows-x64.exe
-            .local/F2W-0.8.1-Windows-x64.zip
+            .local/F2W-0.8.2-Windows-x64.zip
           include-hidden-files: true
           if-no-files-found: error
