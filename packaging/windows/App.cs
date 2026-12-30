@@ -14,7 +14,7 @@ using System.Web.Script.Serialization;
 using Row=System.Collections.Generic.Dictionary<string,object>;
 using Forms=System.Windows.Forms;
 
-class F2W:Window {
+partial class F2W:Window {
     static bool smoke;
     static void Log(string message){if(smoke)File.AppendAllText(Path.Combine(Path.GetTempPath(),"f2w-smoke.log"),message+Environment.NewLine);}
     static readonly string app=AppDomain.CurrentDomain.BaseDirectory;
@@ -270,6 +270,7 @@ class F2W:Window {
     }
     void ContentPanel(bool enabled){((DockPanel)Content).IsEnabled=enabled;}
     void Settings(Row disk,bool busy){
+        UpdateSettings();
         var choice=new ComboBox {ItemsSource=new[]{"Русский","English","Français","Deutsch","简体中文"},SelectedIndex=lang,MinWidth=160,Padding=new Thickness(6)};
         choice.SelectionChanged+=async (s,e)=>{lang=choice.SelectedIndex;prefs["lang"]=codes[lang];Save();await Guard(()=>Navigate("Настройки"));};
         Line(L("Язык"),choice);
@@ -303,6 +304,8 @@ class F2W:Window {
                         else {
                             if(!File.Exists(pref)){await w.Navigate("Настройки");w.Save();}
                             w.timer.Start();
+                            if(args.Length==2&&args[0]=="--updated")await CleanupUpdater(args[1]);
+                            else await w.CheckUpdate(true);
                         }
                     }catch(Exception err){if(smoke){Log(err.ToString());Environment.Exit(3);}w.notice.Text=err.Message;}
                 };

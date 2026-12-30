@@ -14,7 +14,7 @@ if exist "F2W Data" (
   cd ..
   rmdir "F2W Data" 2>nul
 )
-del /Q "F2W.exe" "node.exe" "locale.txt" "LICENSE.txt" "NODE-LICENSE.txt"
+del /Q "F2WUpdater.exe" "F2W.exe" "node.exe" "locale.txt" "LICENSE.txt" "NODE-LICENSE.txt"
 del /Q "engine\desktop.js" "engine\package.json" "engine\maintenance.js" "engine\freshclam.conf"
 del /Q "engine\lib\boom.js"
 del /Q "engine\lib\catalog.js"
@@ -27,6 +27,7 @@ del /Q "engine\lib\providers.js"
 del /Q "engine\lib\saved.js"
 del /Q "engine\lib\search.js"
 del /Q "engine\lib\storage.js"
+del /Q "engine\lib\update.js"
 del /Q "engine\lib\tools.js"
 del /Q "engine\lib\verify.js"
 rmdir engine\lib 2>nul

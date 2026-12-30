@@ -21,7 +21,7 @@ jobs:
           & .\.local\windows\node.exe --test
           if ($LASTEXITCODE) {throw 'Tests failed'}
       - name: Install for current user and open the desktop window
-        timeout-minutes: 3
+        timeout-minutes: 5
         run: |
           $bin = "$env:LOCALAPPDATA\Programs\F2W"
           $setup = Start-Process .\.local\F2W-Windows-x64.exe -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -PassThru
@@ -30,6 +30,7 @@ jobs:
           $done = $app.WaitForExit(45000)
           Get-Content "$env:TEMP\f2w-smoke.log" -ErrorAction Continue
           if (!$done -or $app.ExitCode) { throw "Smoke test failed ($($app.ExitCode))" }
+          .\packaging\windows\test-update.ps1
           $un = Start-Process "$bin\unins000.exe" -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -PassThru
           if (!$un.WaitForExit(60000) -or $un.ExitCode -or (Test-Path "$bin\F2W.exe")) { throw 'Uninstall failed' }
           foreach ($language in @("ru","en")) {
@@ -53,6 +54,6 @@ jobs:
           name: F2W-Windows
           path: |
             .local/F2W-Windows-x64.exe
-            .local/F2W-0.6.0-Windows-x64.zip
+            .local/F2W-0.7.0-Windows-x64.zip
           include-hidden-files: true
           if-no-files-found: error
