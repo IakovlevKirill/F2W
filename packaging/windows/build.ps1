@@ -31,4 +31,4 @@ New-Item -ItemType Directory -Force $portable | Out-Null
 Copy-Item "$out\*" $portable -Recurse -Force
 New-Item -ItemType File -Force "$portable\portable.flag" | Out-Null
 Copy-Item packaging\windows\Uninstall.cmd $portable
-Compress-Archive -Path $portable -DestinationPath "$root\.local\F2W-0.8.0-Windows-x64.zip" -Force
+Compress-Archive -Path $portable -DestinationPath "$root\.local\F2W-0.8.1-Windows-x64.zip" -Force

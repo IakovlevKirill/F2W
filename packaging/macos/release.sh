@@ -6,5 +6,5 @@ dir=$(mktemp -d "$PWD/.local/image.XXXXXX")
 ditto .local/F2W.app "$dir/F2W.app"
 cp packaging/macos/{Install,Uninstall}.command "$dir/"
 cp -R README.md README.ru.md RELEASE.md THIRD_PARTY.md docs LICENSE "$dir/"
-hdiutil create -ov -format UDZO -fs HFS+ -volname F2W -srcfolder "$dir" .local/F2W-0.8.0-macOS-Universal.dmg
-hdiutil verify .local/F2W-0.8.0-macOS-Universal.dmg
+hdiutil create -ov -format UDZO -fs HFS+ -volname F2W -srcfolder "$dir" .local/F2W-0.8.1-macOS-Universal.dmg
+hdiutil verify .local/F2W-0.8.1-macOS-Universal.dmg

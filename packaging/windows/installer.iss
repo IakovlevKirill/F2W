@@ -1,7 +1,7 @@
 ﻿[Setup]
 AppId=F2W.LocalCinema
 AppName=F2W
-AppVersion=0.8.0
+AppVersion=0.8.1
 DefaultDirName={localappdata}\Programs\F2W
 DefaultGroupName=F2W
 PrivilegesRequired=lowest
