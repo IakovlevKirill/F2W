@@ -28,6 +28,11 @@ jobs:
           if (!$done -or $app.ExitCode) { throw "Smoke test failed ($($app.ExitCode))" }
           $un = Start-Process "$bin\unins000.exe" -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -PassThru
           if (!$un.WaitForExit(60000) -or $un.ExitCode -or (Test-Path "$bin\F2W.exe")) { throw 'Uninstall failed' }
+      - name: Check Windows tools and verify a local video
+        timeout-minutes: 5
+        run: |
+          & .\.local\windows\node.exe packaging/windows/check.mjs
+          if ($LASTEXITCODE) {throw 'Media validation failed'}
       - uses: actions/upload-artifact@v4
         with:
           name: F2W-Windows

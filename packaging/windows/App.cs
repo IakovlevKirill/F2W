@@ -73,6 +73,7 @@ class F2W:Window {
         try {
             var bytes=Encoding.UTF8.GetBytes(json.Serialize(new {op,id,arg,seq=++seq})+"\n");
             await worker.StandardInput.BaseStream.WriteAsync(bytes,0,bytes.Length);
+            await worker.StandardInput.BaseStream.FlushAsync();
             Log("Request "+op);var line=await worker.StandardOutput.ReadLineAsync();Log("Reply "+op);
             if(line==null)throw new IOException("F2W engine stopped. Check the library drive.");
             var reply=json.DeserializeObject(line) as Row;
