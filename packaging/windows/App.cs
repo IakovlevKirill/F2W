@@ -28,12 +28,10 @@ partial class F2W:Window {
     Row prefs=new Row();
     Process worker;
     readonly SemaphoreSlim bridge=new SemaphoreSlim(1);
-    readonly StackPanel menu=new StackPanel(),body=new StackPanel();
+    readonly StackPanel body=new StackPanel();
     readonly TextBlock notice=new TextBlock {TextWrapping=TextWrapping.Wrap,Foreground=Brushes.LightSalmon};
-    readonly TextBox query=new TextBox {FontSize=17,Padding=new Thickness(9)};
     readonly ScrollViewer scroll=new ScrollViewer {VerticalScrollBarVisibility=ScrollBarVisibility.Auto};
     readonly DispatcherTimer timer=new DispatcherTimer {Interval=TimeSpan.FromSeconds(2)};
-    readonly Brush blue=BrushOf("#91C5FF"),surface=BrushOf("#272A32");
     bool refreshing,maintenance,closing;
     string page="",playing;
     MediaElement video;
@@ -42,26 +40,13 @@ partial class F2W:Window {
     static string S(Row r,string k){return r!=null && r.ContainsKey(k)?Convert.ToString(r[k]):"";}
     static double N(Row r,string k){return r!=null && r.ContainsKey(k)?Convert.ToDouble(r[k]):0;}
     static List<Row> Rows(object o){return ((System.Collections.IEnumerable)o).Cast<Row>().ToList();}
-    static string Size(double n){return n>=1e9?(n/1e9).ToString("0.##")+" GB":(n/1e6).ToString("0.##")+" MB";}
     static string Key(Row j){return S(j,"key");}
     static Row Saved(Row j){return (Row)j["saved"];}
     string Label(Row j){var map=j.ContainsKey("labels")?j["labels"] as Row:null;var name=S(map,codes[lang]);return name==""?L(S(j,"name")):name;}
     void Save(){File.WriteAllText(pref,json.Serialize(prefs),new UTF8Encoding(false));}
-    static TextBlock Text(string text,int size=15){return new TextBlock {Text=text,FontSize=size,VerticalAlignment=VerticalAlignment.Center,TextWrapping=TextWrapping.Wrap,Margin=new Thickness(7,8,7,8)};}
     async Task Guard(Func<Task> fn){
         try {notice.Text="";await fn();}
         catch(Exception e){notice.Text=L(e.GetBaseException().Message);}
-    }
-    Button Btn(string label,Func<Task> fn,bool primary=false){
-        var b=new Button {Content=label,Padding=new Thickness(13,10,13,10),Background=primary?blue:surface,Foreground=primary?Brushes.Black:Brushes.White,Margin=new Thickness(3),BorderThickness=new Thickness(0),FontSize=14,HorizontalContentAlignment=HorizontalAlignment.Left};
-        b.Click+=async (sender,args)=>{b.IsEnabled=false;await Guard(fn);b.IsEnabled=true;};
-        return b;
-    }
-    Button ActionBtn(string label,Action fn,bool primary=false){return Btn(label,()=>{fn();return Task.FromResult(0);},primary);}
-    void Line(string text,params Control[] actions){
-        var row=new DockPanel {Margin=new Thickness(0,3,0,3),Background=BrushOf("#1F2229")};
-        foreach(var c in actions.Reverse()){DockPanel.SetDock(c,Dock.Right);row.Children.Add(c);}
-        row.Children.Add(Text(text));body.Children.Add(row);
     }
     bool Yes(string message){return MessageBox.Show(this,message,"F2W",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)==MessageBoxResult.Yes;}
     void StartEngine(){
@@ -86,41 +71,25 @@ partial class F2W:Window {
         if(video==null)return;
         prefs[playing]=video.Position.TotalSeconds;Save();video.Stop();video.Close();video=null;
     }
-    void Clear(string key,string heading){
-        StopVideo();page=key;generation++;notice.Text="";body.Children.Clear();scroll.ScrollToTop();
-        body.Children.Add(Text(heading,25));
+    void Clear(string key){
+        StopVideo();page=key;generation++;notice.Text="";body.Children.Clear();prefix.Children.Clear();scroll.ScrollToTop();
+        side.Visibility=toolbar.Visibility=key=="player"?Visibility.Collapsed:Visibility.Visible;
+        shell.Background=key=="player"?(Brush)Brushes.Black:Fade("#1B1C22","#0F0F13");
         Menu();
     }
-    void Menu(){
-        menu.Children.Clear();
-        var logo=Text("F2W",33);logo.Foreground=blue;logo.FontWeight=FontWeights.Bold;menu.Children.Add(logo);var motto=Text("F R E E   T O   W A T C H",11);motto.Foreground=Brushes.LightGray;motto.Margin=new Thickness(9,0,0,27);menu.Children.Add(motto);
-        foreach(var item in new[]{"Медиатека","Поиск","Загрузки","Хранилище","Настройки"}){
-            var key=item;
-            menu.Children.Add(Btn(L(key),()=>Navigate(key),page==key));
-        }
-        menu.Children.Add(Btn("+  "+L("Добавить видео"),Import));
-    }
     F2W(){
-        Title="F2W";Width=1150;Height=780;MinWidth=860;MinHeight=570;
+        Title="F2W";Width=1170;Height=800;MinWidth=940;MinHeight=650;
         WindowStartupLocation=WindowStartupLocation.CenterScreen;Background=BrushOf("#13151B");Foreground=Brushes.White;
         foreach(var line in File.ReadAllLines(Path.Combine(app,"locale.txt"))){
             var cols=line.Split('|');if(cols.Length==5)words[cols[0]]=cols;
         }
         if(File.Exists(pref))prefs=json.Deserialize<Row>(File.ReadAllText(pref));
         lang=Math.Max(0,Array.IndexOf(codes,S(prefs,"lang")));
-        var shell=new DockPanel {Margin=new Thickness(18)};
-        menu.Width=205;menu.Margin=new Thickness(0,0,20,0);
-        DockPanel.SetDock(menu,Dock.Left);shell.Children.Add(menu);
-        var bar=new DockPanel();var go=Btn("→",Search,true);DockPanel.SetDock(go,Dock.Right);
-        bar.Children.Add(go);query.Margin=new Thickness(5);bar.Children.Add(query);
-        DockPanel.SetDock(bar,Dock.Top);shell.Children.Add(bar);
-        DockPanel.SetDock(notice,Dock.Top);shell.Children.Add(notice);
-        scroll.Content=body;shell.Children.Add(scroll);Content=shell;
-        query.KeyDown+=async (s,e)=>{if(e.Key==System.Windows.Input.Key.Enter)await Guard(Search);};
+        LayoutShell();
         Closing+=(s,e)=>{if(maintenance){e.Cancel=true;return;}closing=true;timer.Stop();StopVideo();worker.StandardInput.Close();};
         timer.Tick+=async (s,e)=>{
             if(page!="Загрузки"||refreshing||maintenance||closing)return;
-            refreshing=true;try {await Guard(()=>Navigate("Загрузки"));}finally {refreshing=false;}
+            refreshing=true;try {await Guard(()=>RefreshQueue(generation));}finally {refreshing=false;}
         };
         StartEngine();
     }
@@ -130,58 +99,29 @@ partial class F2W:Window {
         foreach(var file in dialog.FileNames)await Call("import","",file);
         await Navigate("Загрузки");
     }
-    async Task Search(){
-        if(String.IsNullOrWhiteSpace(query.Text)){query.Focus();return;}
-        await Results("titles",codes[lang],query.Text,query.Text);
-    }
-    async Task Results(string op,string id,string arg,string heading){
-        Clear("Поиск",heading);var g=generation;
-        var pending=Text("…");body.Children.Add(pending);
-        var rows=await Call(op,id,arg);if(g!=generation)return;
-        body.Children.Remove(pending);
-        if(op!="titles")body.Children.Add(Btn("←  "+L("Поиск"),Search));
-        if(rows.Count==0)body.Children.Add(Text(L("Совпадений нет")));
-        foreach(var r in rows){
-            var k=S(r,"id");var name=Label(r);
-            if(op=="titles")Line(name+"    "+S(r,"year"),Btn(L("Сезоны"),()=>Results("seasons",k,"",name)));
-            else if(op=="seasons"){
-                var title=heading+"   ·   "+L("Сезон")+" "+name;
-                Line(title,Btn(L("Выбор серий"),()=>Results("choices",k,"",title)));
-            } else {
-                var files=Rows(r["variants"]);var missing=files.Where(f=>S(f,"action")=="download").ToList();
-                var label=name+"   ·   "+S(r,"quality")+"p";
-                body.Children.Add(Text(label,19));
-                if(missing.Count>0)body.Children.Add(Btn(L("Скачать")+"  ·  "+missing.Count,async ()=>{
-                    if(!Yes(heading+"\n"+label+"\n"+L("Файлы")+" "+missing.Count))return;
-                    foreach(var f in missing)await Call("download",S(f,"id"));
-                    await Navigate("Загрузки");
-                },true));
-                foreach(var f in files){
-                    var local=S(f,"action")=="play";
-                    Line(L("Серия")+" "+S(f,"number"),Btn(L(local?"Смотреть":"Скачать"),async ()=>{
-                        if(local){
-                            var file=(await Call("jobs")).FirstOrDefault(x=>Key(x)==Key(f)&&S(x,"status")=="ready");
-                            if(file!=null)Play(file);else await Navigate("Загрузки");
-                        }else {await Call("download",S(f,"id"));await Navigate("Загрузки");}
-                    }));
-                }
-            }
-        }
-    }
-    void Play(Row r){
-        Clear("player",S(r,"name"));playing=Key(r);
-        var player=new MediaElement {Height=Math.Max(255,ActualHeight-290),LoadedBehavior=MediaState.Manual,UnloadedBehavior=MediaState.Close};
-        video=player;var slider=new Slider {Minimum=0,Maximum=N(r,"duration"),Margin=new Thickness(12)};
+    void Play(Row r,bool reset=false){
+        Clear("player");playing=Key(r);
+        var player=new MediaElement {Height=Math.Max(255,ActualHeight-208),LoadedBehavior=MediaState.Manual,UnloadedBehavior=MediaState.Close};
+        video=player;var slider=new Slider {Minimum=0,Maximum=N(r,"duration"),Margin=new Thickness(12),IsMoveToPointEnabled=true};
         var tick=new DispatcherTimer {Interval=TimeSpan.FromSeconds(1)};
         tick.Tick+=(s,e)=>{if(video!=player){tick.Stop();return;}if(!slider.IsMouseCaptureWithin)slider.Value=player.Position.TotalSeconds;};
         slider.PreviewMouseLeftButtonUp+=(s,e)=>player.Position=TimeSpan.FromSeconds(slider.Value);
         player.MediaFailed+=(s,e)=>notice.Text=e.ErrorException.Message;
-        player.MediaOpened+=(s,e)=>{var pos=N(prefs,playing);if(pos>2&&pos<slider.Maximum-4)player.Position=TimeSpan.FromSeconds(pos);tick.Start();};
-        player.MediaEnded+=(s,e)=>{player.Stop();};
-        player.Source=new Uri(Path.Combine(S(r,"directory"),playing+".mp4"));
+        player.MediaOpened+=(s,e)=>{
+            if(video!=player)return;
+            if(player.NaturalDuration.HasTimeSpan)slider.Maximum=player.NaturalDuration.TimeSpan.TotalSeconds;
+            var pos=N(prefs,playing);if(!reset&&pos>2&&pos<slider.Maximum-4)player.Position=TimeSpan.FromSeconds(pos);tick.Start();
+        };
+        var next=local.Where(x=>S(Saved(x),"group")==S(Saved(r),"group")&&N(Saved(x),"season")==N(Saved(r),"season")&&N(Saved(x),"episode")>N(Saved(r),"episode"))
+            .OrderBy(x=>N(Saved(x),"episode")).FirstOrDefault();
+        player.MediaEnded+=(s,e)=>{player.Stop();if(next!=null&&video==player)Play(next,true);};
+        var head=Split(Gap(Btn("‹   "+L("Назад"),()=>Navigate("Медиатека")),0,0,18),Single(S(r,"name"),16,ink,true));
+        body.Children.Add(Gap(next==null?head:Split(ActionBtn(L("Следующая")+"   ›",()=>Play(next)),head,true),0,17,0,14));
         body.Children.Add(player);body.Children.Add(slider);
-        Line("",ActionBtn("▶",player.Play),ActionBtn("Ⅱ",player.Pause),Btn(L("Назад"),()=>Navigate("Медиатека")));
-        player.Play();
+        var controls=Across(Clickable(Gap(Icon("play",Brushes.Black),12,12,12,12),player.Play,blue,21),
+            Gap(Clickable(Gap(Icon("pause",ink),12,12,12,12),player.Pause,surface,21),10));
+        controls.HorizontalAlignment=HorizontalAlignment.Center;body.Children.Add(controls);
+        player.Source=new Uri(Path.Combine(S(r,"directory"),playing+".mp4"));player.Play();
     }
     async Task Remove(IEnumerable<Row> items,string name){
         var files=items.ToList();
@@ -192,9 +132,11 @@ partial class F2W:Window {
     }
     void Screenshot(int language){
         lang=language;
-        Clear("Хранилище",L("Хранилище"));
+        libraryCount=6;downloadCount=0;
+        diskInfo=new Row{{"limit",30000000000L},{"used",12800000000L},{"total",512000000000L},{"free",187300000000L},{"library",12690000000L},{"service",110000000}};
+        Clear("Хранилище");
         query.Text=lang==0?"Северный ветер":"Northern Wind";
-        ShowDisk(new Row{{"limit",30000000000L},{"used",12800000000L},{"total",512000000000L},{"free",187300000000L}},"Хранилище");
+        ShowDisk(diskInfo);
         var list=new List<Row>();
         for(int i=1;i<=5;i++){
             var title=lang==0?"Северный ветер":"Northern Wind";
@@ -203,62 +145,65 @@ partial class F2W:Window {
                 {"saved",new Row{{"group","demo"},{"title",title},{"season",1},{"episode",i},{"bytes",size}}}});
         }
         var movie=lang==0?"Тихий океан":"Pacific";
-        list.Add(new Row{{"name",movie},{"quality",1080},{"size",5440000000L},
+        list.Add(new Row{{"name",movie},{"studio","Studio A"},{"quality",1080},{"size",5440000000L},
             {"saved",new Row{{"group","movie"},{"title",movie},{"bytes",5440000000L}}}});
         ShowTitles(list,true);
+        Render("windows-"+codes[lang]);
+        Clear("Медиатека");ShowTitles(list,false);Render("library-"+codes[lang]);
+        Clear("Настройки");Settings(new Row{{"path",@"C:\F2W Media\library"}},false);Render("settings-"+codes[lang]);
+        var variant=new Row{{"number",1},{"action","download"}};
+        var studio=new Row{{"name","Studio A"},{"quality",1080},{"variants",new[]{variant}}};
+        ShowResults("choices","Demo",new List<Row>{studio},null);
         UpdateLayout();
-        var bitmap=new System.Windows.Media.Imaging.RenderTargetBitmap((int)ActualWidth,(int)ActualHeight,96,96,PixelFormats.Pbgra32);
-        bitmap.Render(this);
+    }
+    void Render(string name){
+        UpdateLayout();
+        var bitmap=new System.Windows.Media.Imaging.RenderTargetBitmap((int)shell.ActualWidth,(int)shell.ActualHeight,96,96,PixelFormats.Pbgra32);
+        bitmap.Render(shell);
         var encoder=new System.Windows.Media.Imaging.PngBitmapEncoder();
         encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
-        using(var file=File.Create(Path.Combine(Path.GetTempPath(),"windows-"+codes[lang]+".png")))encoder.Save(file);
+        using(var file=File.Create(Path.Combine(Path.GetTempPath(),name+".png")))encoder.Save(file);
     }
     async Task Navigate(string key){
-        Clear(key,L(key));var g=generation;
-        if(key=="Поиск"){query.Focus();return;}
+        Clear(key);var g=generation;
+        if(key=="Поиск"){query.Focus();Header(L("Подборки"));Picks(true);return;}
         var all=await Call("jobs");if(g!=generation)return;
-        var ready=all.Where(r=>S(r,"status")=="ready").ToList();
-        if(key=="Загрузки"){
-            var queue=all.Except(ready).ToList();
-            if(queue.Count==0)body.Children.Add(Text(L("Очередь пуста")));
-            if(queue.Any(r=>S(r,"status")=="paused"))body.Children.Add(Btn(L("Возобновить"),async ()=>{await Call("resume");}));
-            foreach(var j in queue)Line(S(j,"name")+"\n"+L(S(j,"stage"))+" "+S(j,"progress"),Btn(L("Отменить"),async ()=>{await Call("cancel",Key(j));}));
-            return;
-        }
+        local=all.Where(r=>S(r,"status")=="ready").ToList();
+        libraryCount=local.Count;downloadCount=all.Count-local.Count;
         var storage=key=="Хранилище";
-        if(storage||key=="Настройки"){
-            var disk=(Row)(await Call("storage")).First()["storage"];if(g!=generation)return;
-            if(!storage){Settings(disk,all.Any(r=>S(r,"status")!="ready"&&S(r,"status")!="error"));return;}
-            ShowDisk(disk,key);
-        }
-        ShowTitles(ready,storage);
+        if(key=="Главная")HomePage();
+        else if(key=="Загрузки")Queue(all);
+        else if(key=="Медиатека")ShowTitles(local,false);
+        Menu();
+        var disk=(Row)(await Call("storage")).First()["storage"];if(g!=generation)return;
+        diskInfo=disk;Menu();
+        if(storage){ShowDisk(disk);ShowTitles(local,true);}
+        if(key=="Настройки")Settings(disk,all.Any(r=>S(r,"status")!="ready"&&S(r,"status")!="error"));
     }
-    void ShowDisk(Row disk,string key){
-            var lim=N(disk,"limit");
-            var meter=new ProgressBar {Maximum=Math.Max(lim,N(disk,"used")),Value=N(disk,"used"),Foreground=blue,Background=surface,BorderThickness=new Thickness(0),Height=6,Margin=new Thickness(5,12,5,12)};
-            body.Children.Add(meter);
-            Line(L("Занято")+"   "+Size(N(disk,"used"))+" / "+(lim>0?Size(lim):L("Без лимита"))+"    ·    "+L("Свободно")+"   "+Size(N(disk,"free"))+" / "+Size(N(disk,"total")));
-            var box=new TextBox {Text=(lim/1e9).ToString(),Width=85,Padding=new Thickness(7)};
-            Line(L("Лимит F2W")+" ("+L("ГБ")+", 0 = ∞)",box,Btn(L("Сохранить"),async ()=>{await Call("setLimit","",box.Text);await Navigate(key);}));
+    async Task RefreshQueue(int g){
+        var all=await Call("jobs");if(g!=generation||closing)return;
+        local=all.Where(r=>S(r,"status")=="ready").ToList();
+        libraryCount=local.Count;downloadCount=all.Count-local.Count;
+        var disk=(Row)(await Call("storage")).First()["storage"];if(g!=generation||closing)return;
+        diskInfo=disk;Menu();Queue(all);
     }
-    void ShowTitles(List<Row> ready,bool storage){
-        if(ready.Count==0)body.Children.Add(Text(L("Пока нет видео")));
-        foreach(var title in ready.GroupBy(r=>S(Saved(r),"group")).OrderByDescending(t=>t.Sum(r=>N(r,"size")))){
-            var name=L(S(Saved(title.First()),"title"));
-            var heading=name+"  ·  "+Size(title.Sum(r=>N(Saved(r),"bytes")));
-            if(storage)Line(heading,Btn(L("Удалить тайтл"),()=>Remove(title,name)));else body.Children.Add(Text(heading,20));
-            foreach(var season in title.GroupBy(r=>N(Saved(r),"season")).OrderBy(t=>t.Key)){
-                if(season.Key>0){
-                    var group=L("Сезон")+" "+season.Key;
-                    if(storage)Line("   "+group+"  ·  "+Size(season.Sum(r=>N(Saved(r),"bytes"))),Btn(L("Удалить сезон"),()=>Remove(season,name+"  "+group)));
-                    else body.Children.Add(Text(group));
-                }
-                foreach(var item in season.OrderBy(r=>N(Saved(r),"episode"))){
-                    var desc=S(item,"name")+"   "+S(item,"studio")+"   "+S(item,"quality")+"p  ·  "+Size(N(Saved(item),"bytes"));
-                    Line(desc,storage?Btn(L("Удалить"),()=>Remove(new[]{item},desc)):ActionBtn(L("Смотреть"),()=>Play(item),true));
-                }
-            }
+    void Queue(List<Row> all){
+        body.Children.Clear();
+        var queue=all.Where(x=>S(x,"status")!="ready").ToList();
+        if(queue.Count==0)Empty("Загрузки","Очередь пуста","Здесь появятся загрузки и результаты проверки.");
+        if(queue.Any(r=>S(r,"status")=="paused"))
+            body.Children.Add(Gap(Split(Btn(L("Возобновить"),async ()=>{await Call("resume");}),Text(L("Очередь на паузе"),14,Brushes.Orange),true),0,0,0,14));
+        foreach(var j in queue){
+            string status=L(S(j,"stage"))+(S(j,"progress")!=""?"   ·   "+S(j,"progress")+"%":"");
+            var details=Stack(Single(S(j,"name"),16,ink,true),Gap(Text(status,13,S(j,"status")=="error"?Brushes.LightSalmon:muted),0,5,0,10),Meter(N(j,"progress")/100,blue));
+            var cancel=Btn(L("Отменить"),async ()=>{await Call("cancel",Key(j));});
+            body.Children.Add(Gap(Box(Split(Gap(Poster(Cover(j),47,66,8),0,0,16),Split(Gap(cancel,25),details,true)),16,16),0,0,0,12));
         }
+    }
+    void Block(string title,string icon,params UIElement[] elements){
+        var content=Stack(Across(Icon(icon,blue,18),Gap(Text(L(title),17,ink,true),10)));
+        foreach(var element in elements)if(element!=null)content.Children.Add(Gap((FrameworkElement)element,0,12));
+        body.Children.Add(Gap(Box(content,16,19),0,0,0,15));
     }
     async Task Maintain(string op,string arg){
         maintenance=true;ContentPanel(false);notice.Text=L("Подготовка…");
@@ -270,10 +215,16 @@ partial class F2W:Window {
     }
     void ContentPanel(bool enabled){((DockPanel)Content).IsEnabled=enabled;}
     void Settings(Row disk,bool busy){
+        var languages=new System.Windows.Controls.Primitives.UniformGrid{Rows=1};
+        var labels=new[]{"Русский","English","Français","Deutsch","简体中文"};
+        for(int i=0;i<labels.Length;i++){
+            int index=i;
+            var b=Btn(labels[i],async ()=>{lang=index;prefs["lang"]=codes[lang];Save();await Navigate("Настройки");},i==lang);
+            b.Tag=new CornerRadius(8);b.Padding=new Thickness(4,6,4,7);if(index!=lang)b.Background=Brushes.Transparent;
+            languages.Children.Add(b);
+        }
+        Block("Язык","Настройки",Box(languages,10,3,card));
         UpdateSettings();
-        var choice=new ComboBox {ItemsSource=new[]{"Русский","English","Français","Deutsch","简体中文"},SelectedIndex=lang,MinWidth=160,Padding=new Thickness(6)};
-        choice.SelectionChanged+=async (s,e)=>{lang=choice.SelectedIndex;prefs["lang"]=codes[lang];Save();await Guard(()=>Navigate("Настройки"));};
-        Line(L("Язык"),choice);
         if(busy)body.Children.Add(Text(L("Сначала завершите или отмените загрузки")));
         var move=Btn(L("Перенести…"),async ()=>{
             using(var folder=new Forms.FolderBrowserDialog()){
@@ -286,9 +237,14 @@ partial class F2W:Window {
             Process.Start(Path.Combine(app,portable?"Uninstall.cmd":"unins000.exe"));Close();
         });
         move.IsEnabled=setup.IsEnabled=remove.IsEnabled=!busy;
-        Line(L("Папка с видео")+"\n"+S(disk,"path"),move);
-        Line(L("Нужны FFmpeg и ClamAV. Обновляйте базы перед загрузкой."),setup);
-        Line(L("Приложение, его видео и настройки будут удалены безвозвратно. Исходники импорта сохранятся."),remove);
+        var open=ActionBtn(L("Открыть папку"),()=>Process.Start(new ProcessStartInfo(S(disk,"path")){UseShellExecute=true}));
+        var links=new WrapPanel();
+        links.Children.Add(open);links.Children.Add(Gap(move,9));links.Children.Add(Gap(Btn(L("Хранилище"),()=>Navigate("Хранилище")),9));
+        Block("Папка с видео","folder",Text(S(disk,"path"),14,muted),links);
+        setup.HorizontalAlignment=HorizontalAlignment.Left;
+        Block("Проверка файлов","check",Text(L("Нужны FFmpeg и ClamAV. Обновляйте базы перед загрузкой."),14,muted),setup);
+        remove.HorizontalAlignment=HorizontalAlignment.Left;remove.Background=BrushOf("#55B13440");
+        Block("F2W   "+current,"bin",Text(L("Приложение, его видео и настройки будут удалены безвозвратно. Исходники импорта сохранятся."),14,muted),remove);
     }
     [STAThread] public static int Main(string[] args){
         smoke=args.Contains("--smoke");Log("Startup");
@@ -299,8 +255,8 @@ partial class F2W:Window {
                 var application=new Application();var w=new F2W();Log("Window");
                 w.Loaded+=async (s,e)=>{
                     try {
-                        await w.Navigate("Медиатека");
-                        if(smoke){foreach(var page in new[]{"Настройки","Хранилище","Загрузки"})await w.Navigate(page);w.Screenshot(0);w.Screenshot(1);Log("OK");w.Close();}
+                        await w.Navigate("Главная");
+                        if(smoke){foreach(var page in new[]{"Поиск","Медиатека","Настройки","Хранилище","Загрузки"})await w.Navigate(page);w.Screenshot(0);w.Screenshot(1);Log("OK");w.Close();}
                         else {
                             if(!File.Exists(pref)){await w.Navigate("Настройки");w.Save();}
                             w.timer.Start();

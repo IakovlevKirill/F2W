@@ -8,17 +8,19 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using Row=System.Collections.Generic.Dictionary<string,object>;
 
-[assembly: System.Reflection.AssemblyVersion("0.7.0.0")]
+[assembly: System.Reflection.AssemblyVersion("0.7.1.0")]
 partial class F2W {
     static readonly string current=typeof(F2W).Assembly.GetName().Version.ToString(3);
-    static readonly string platform=portable?"portable":"setup";
+    static string platform {get{return portable?"portable":"setup";}}
     bool checking;
     bool AutoUpdate {get{return S(prefs,"disableUpdates")!="1";}}
     void Automatic(bool enabled){prefs["disableUpdates"]=enabled?"0":"1";Save();}
     void UpdateSettings(){
         var auto=new CheckBox {Content=L("Проверять обновления при запуске"),Foreground=Brushes.White,IsChecked=AutoUpdate,VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(9)};
         auto.Click+=(s,e)=>Automatic(auto.IsChecked==true);
-        Line("F2W  "+current,auto,Btn(L("Проверить обновления"),()=>CheckUpdate(false)));
+        var row=new WrapPanel();
+        row.Children.Add(auto);row.Children.Add(Btn(L("Проверить обновления"),()=>CheckUpdate(false)));
+        Block("Обновления","Загрузки",Text("F2W   "+current,14,muted),row);
     }
     async Task<Row> FetchUpdate(Row pending){
         var args="\""+Path.Combine(app,"engine","lib","update.js")+"\" "+platform;
@@ -45,7 +47,7 @@ partial class F2W {
         var disable=new CheckBox {Foreground=Brushes.White,Content=L("Больше не показывать"),Margin=new Thickness(8,12,8,15),IsChecked=!AutoUpdate};
         stack.Children.Add(disable);
         var actions=new StackPanel {Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right};
-        actions.Children.Add(ActionBtn(L("Позже"),()=>dialog.DialogResult=false));
+        actions.Children.Add(Gap(ActionBtn(L("Позже"),()=>dialog.DialogResult=false),0,0,9));
         actions.Children.Add(ActionBtn(L("Обновить")+" · "+Size(N(next,"size")),()=>dialog.DialogResult=true,true));
         stack.Children.Add(actions);dialog.Content=stack;
         var ok=dialog.ShowDialog()==true;

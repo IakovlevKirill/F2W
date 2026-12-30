@@ -3,6 +3,9 @@ import Foundation
 let languages=[("ru","Русский"),("en","English"),("fr","Français"),("de","Deutsch"),("zh","简体中文")]
 private let words:[String:[String]] = {
     let rows="""
+Свободно на диске|Free on disk|Espace libre|Freier Speicher|磁盘可用空间
+На этом компьютере|On this PC|Sur cet ordinateur|Auf diesem PC|在此电脑上
+Откройте поиск или добавьте видео с компьютера.|Search or add a video from your PC.|Recherchez ou ajoutez une vidéo de votre PC.|Suche oder füge ein Video vom PC hinzu.|搜索或添加电脑上的视频。
 Изменить|Edit|Modifier|Ändern|更改
 Свернуть|Collapse|Réduire|Einklappen|收起
 Видео|Video|Vidéo|Video|视频
