@@ -6,15 +6,15 @@
 
 I built this before a flight. I wanted to pick a season and a dub at home, open my laptop on the plane and keep watching where I left off. F2W is a small desktop video finder, download checker and offline player. I use it on my Mac and put it here for friends. Enjoy!
 
-## Download 0.7.1
+## Download 0.8.0
 
 | System | File | How to run |
 | --- | --- | --- |
-| Windows 10/11 x64 | [Setup EXE](https://github.com/IakovlevKirill/F2W/releases/download/v0.7.1/F2W-0.7.1-Windows-x64-Setup.exe) | Pick an installer language and follow the wizard |
-| Windows 10/11 x64 | [Portable ZIP](https://github.com/IakovlevKirill/F2W/releases/download/v0.7.1/F2W-0.7.1-Windows-x64.zip) | Extract the whole folder to a writable location and open `F2W.exe` |
-| macOS 14+ · Apple Silicon and Intel | [Universal DMG](https://github.com/IakovlevKirill/F2W/releases/download/v0.7.1/F2W-0.7.1-macOS-Universal.dmg) | Open the image and double-click `Install.command` |
+| Windows 10/11 x64 | [Setup EXE](https://github.com/IakovlevKirill/F2W/releases/download/v0.8.0/F2W-0.8.0-Windows-x64-Setup.exe) | Pick an installer language and follow the wizard |
+| Windows 10/11 x64 | [Portable ZIP](https://github.com/IakovlevKirill/F2W/releases/download/v0.8.0/F2W-0.8.0-Windows-x64.zip) | Extract the whole folder to a writable location and open `F2W.exe` |
+| macOS 14+ · Apple Silicon and Intel | [Universal DMG](https://github.com/IakovlevKirill/F2W/releases/download/v0.8.0/F2W-0.8.0-macOS-Universal.dmg) | Open the image and double-click `Install.command` |
 
-[SHA-256 checksums](https://github.com/IakovlevKirill/F2W/releases/download/v0.7.1/SHA256SUMS.txt) · [Release notes](RELEASE.md) · [Third-party tools](THIRD_PARTY.md) · [MIT](LICENSE)
+[SHA-256 checksums](https://github.com/IakovlevKirill/F2W/releases/download/v0.8.0/SHA256SUMS.txt) · [Release notes](RELEASE.md) · [Third-party tools](THIRD_PARTY.md) · [MIT](LICENSE)
 
 Allow an internet connection for initial tool setup and new downloads. **Saved videos play offline.** The app includes Node.js. Video tools and antivirus definitions are installed separately. No browser, account or local web server is required.
 
@@ -36,7 +36,29 @@ The two screenshots show the same fictional library. Click either to enlarge it.
 4. **Watch Downloads** until processing finishes. Closing F2W discards the pending queue. Open the saved file in **Library** and test a few seconds with Wi-Fi off before packing.
 5. For a file already on your computer, use **Import video**. F2W accepts MOV, MP4, M4V and MKV up to 1 GiB. It keeps the original in place and stores a checked copy.
 
-Windows 0.7.1 brings the Mac layout to Home, Search, Library, Downloads, Settings and Storage. Click a title in Storage to expand its seasons and episodes. Press **Ctrl+F** to search and **Ctrl+O** to import on Windows, or **⌘F** and **⌘O** on Mac. **Esc** returns from playback. The Windows player uses system media codecs and the default audio track. In-player audio selection is available on Mac.
+Click a title in Storage to expand its seasons and episodes. Press **Ctrl+F** to search and **Ctrl+O** to import on Windows, or **⌘F** and **⌘O** on Mac.
+
+## Playback
+
+**Continue watching** on Home opens the last unfinished video. Each file keeps its own position. Autoplay follows consecutive episodes of the same season, voice and quality. It stops at gaps.
+
+Open the player settings to toggle autoplay, change speed from 0.5× to 2×, or choose another saved version or embedded audio track when available. Windows uses system codecs. To switch embedded audio on Windows, finish active downloads first. F2W uses FFmpeg and space within the library limit to prepare a temporary copy with the selected track. It keeps the original and does not re-encode the video.
+
+**Skip intro and credits** buttons use timers. They appear in the first and last 90 seconds of long videos by default. For a 40-second prologue and an 85-second opening, set start to `40` and length to `85`. Skip will jump to 2:05. Enter the credits length in seconds from the end. Set either length to `0` to disable its button. Times are saved per season or standalone video. There is no automatic scene detection.
+
+| Keys | Action |
+| --- | --- |
+| Space | Play or pause |
+| ← / → | Seek 10 seconds |
+| ↑ / ↓ · M | Volume · toggle mute |
+| F · Esc | Full screen · exit full screen or leave player |
+| N · S | Next episode · skip while the button is visible |
+
+## System proxy
+
+Desktop builds consult your system proxy for each site when searching, loading posters, downloading and updating. HTTP CONNECT and SOCKS5 without credentials are supported. System exclusions still apply. After a connection failure, timeout or select server errors, F2W tries the other available route once. A successful direct route is preferred for that site for 90 seconds.
+
+**Direct retries may expose your IP to the site.** They are enabled by default. Turn off **Settings → Network → Retry without proxy on failure** to prevent fallback around a configured proxy. F2W does not toggle a VPN tunnel or change the network settings of Homebrew or freshclam.
 
 ## Updates from GitHub
 
@@ -92,7 +114,7 @@ On macOS the processing tools run under a restrictive sandbox-exec profile witho
 
 ## Build from source
 
-Run `npm test` with Node.js 24. The engine has no external npm dependencies. Desktop clients use standard input and output to communicate with [desktop.js](desktop.js). The legacy browser prototype is available via `npm start` on 127.0.0.1:4187.
+Use Node.js 24. Run `npm ci --ignore-scripts` followed by `npm test` from the repository root. Desktop clients use standard input and output to communicate with [desktop.js](desktop.js). The legacy browser prototype is available via `npm start` on 127.0.0.1:4187.
 
 **macOS.** Use Swift and Command Line Tools with a macOS 14+ SDK. Run `npm run desktop` for the local architecture and `open .local/F2W.app`. Run `zsh packaging/macos/release.sh` for a universal DMG. The script checks two Node.js archives, builds SwiftUI for both architectures and combines them using lipo.
 

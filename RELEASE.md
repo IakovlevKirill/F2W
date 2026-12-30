@@ -1,45 +1,52 @@
-# F2W 0.7.1 · Free to Watch
+# F2W 0.8.0 · Free to Watch
 
-**Новый интерфейс Windows.** В F2W теперь проще перейти с Mac на ПК. Поиск, тайтлы и управление местом на диске расположены привычным образом.
+**Остановились на середине серии?** На главной появилась кнопка «Продолжить просмотр». Она вернёт к нужному моменту, даже если вы закрыли приложение и остались без интернета.
 
-**Уже установлена 0.7.0?** Откройте **Настройки → Обновления → Проверить обновления** и нажмите **Обновить**. Для 0.6.0 установите 0.7.1 вручную один раз. Промежуточный релиз можно пропустить.
+С версии 0.7.0 откройте **Настройки → Обновления → Проверить обновления**. Для 0.6.0 установите новую версию вручную один раз.
 
 | Система · System | Файл · Download | Первый запуск · First launch |
 | --- | --- | --- |
-| Windows 10/11 x64 | [Setup EXE](https://github.com/IakovlevKirill/F2W/releases/download/v0.7.1/F2W-0.7.1-Windows-x64-Setup.exe) | Мастер установки · Run the wizard |
-| Windows 10/11 x64 | [Portable ZIP](https://github.com/IakovlevKirill/F2W/releases/download/v0.7.1/F2W-0.7.1-Windows-x64.zip) | Распакуйте всю папку · Extract and run `F2W.exe` |
-| macOS 14+ · Apple Silicon / Intel | [Universal DMG](https://github.com/IakovlevKirill/F2W/releases/download/v0.7.1/F2W-0.7.1-macOS-Universal.dmg) | Откройте образ · Run `Install.command` |
+| Windows 10/11 x64 | [Setup EXE](https://github.com/IakovlevKirill/F2W/releases/download/v0.8.0/F2W-0.8.0-Windows-x64-Setup.exe) | Мастер установки · Run the wizard |
+| Windows 10/11 x64 | [Portable ZIP](https://github.com/IakovlevKirill/F2W/releases/download/v0.8.0/F2W-0.8.0-Windows-x64.zip) | Распакуйте всю папку · Extract and run `F2W.exe` |
+| macOS 14+ · Apple Silicon / Intel | [Universal DMG](https://github.com/IakovlevKirill/F2W/releases/download/v0.8.0/F2W-0.8.0-macOS-Universal.dmg) | Откройте образ · Run `Install.command` |
 
-[SHA-256](https://github.com/IakovlevKirill/F2W/releases/download/v0.7.1/SHA256SUMS.txt) · [Инструкция](https://github.com/IakovlevKirill/F2W/blob/v0.7.1/README.ru.md) · [English guide](https://github.com/IakovlevKirill/F2W/blob/v0.7.1/README.md) · [Компоненты / Tools](https://github.com/IakovlevKirill/F2W/blob/v0.7.1/THIRD_PARTY.md)
+[SHA-256](https://github.com/IakovlevKirill/F2W/releases/download/v0.8.0/SHA256SUMS.txt) · [Инструкция](https://github.com/IakovlevKirill/F2W/blob/v0.8.0/README.ru.md) · [English guide](https://github.com/IakovlevKirill/F2W/blob/v0.8.0/README.md) · [Компоненты / Tools](https://github.com/IakovlevKirill/F2W/blob/v0.8.0/THIRD_PARTY.md)
 
-![Главная на Windows](https://raw.githubusercontent.com/IakovlevKirill/F2W/v0.7.1/docs/windows-home-ru.png)
+![Главная F2W](https://raw.githubusercontent.com/IakovlevKirill/F2W/v0.8.0/docs/windows-home-ru.png)
 
-## Windows и macOS
+## Плеер на Mac и Windows
 
-| Windows | macOS |
+- **Следующая серия** запускается сама, если она сохранена в той же версии. Пропущенные серии плеер не перескакивает. Автопереход можно выключить.
+- **Воспроизведение** объединяет скорость от 0,5× до 2×, выбор дорожки и сохранённой версии. На Windows смена встроенной дорожки требует FFmpeg, завершения загрузок и места для временной копии.
+- **Заставки и титры** можно пропускать кнопкой или клавишей S. По умолчанию используются первые и последние 90 секунд. Выставьте свои интервалы для всего сезона. Распознавания сцен нет.
+
+| Клавиши | Действие |
 | --- | --- |
-| ![F2W Windows](https://raw.githubusercontent.com/IakovlevKirill/F2W/v0.7.1/docs/windows-ru.png) | ![F2W macOS](https://raw.githubusercontent.com/IakovlevKirill/F2W/v0.7.1/docs/macOS-ru.png) |
+| Пробел · ← / → | Пауза · перемотка на 10 секунд |
+| ↑ / ↓ · M | Громкость · отключение звука |
+| F · Esc | На весь экран · выход |
+| N · S | Следующая серия · пропуск заставки или титров |
 
-## Что изменилось в Windows
+## Если сайт недоступен
 
-- **Главная** с широким баннером, подборками и постерами. В боковой панели видны количество видео, очередь и расход места. Нажимать можно на всю строку.
-- **Поиск** доступен через Ctrl+F. Откройте карточку, выберите сезон, озвучку и качество. Можно добавить одну серию или все недостающие. Ctrl+O открывает импорт.
-- **Медиатека** сгруппирована по тайтлам и сезонам. Во время просмотра панели скрываются, следующая серия сезона запускается автоматически. Esc возвращает в медиатеку.
-- **Хранилище** показывает свободное место, остаток лимита и разбивку по категориям. Раскройте тайтл или сезон, чтобы оценить размер отдельных серий и удалить выбранное.
-- **Настройки** собраны в карточки. Здесь можно переключить язык, настроить обновления и проверку файлов, открыть или перенести медиатеку.
+F2W учитывает системный прокси при поиске, загрузке постеров, видео и обновлений. Если связь оборвалась, приложение может повторить запрос напрямую. **Так сайт может увидеть ваш IP.** Повтор включён по умолчанию. Его можно выключить в **Настройки → Сеть**. Системный VPN остаётся под вашим управлением.
 
-## Проверки
+## Что проверили
 
-- [Сборка Windows и проверка обновления](https://github.com/IakovlevKirill/F2W/actions/runs/52656207404) охватывает Setup и Portable. Тест использует опубликованный обновлятор 0.7.0, проверяет версию, перезапуск, сохранность тестового профиля и отдельно обработку MP4.
-- 48 тестов движка. Универсальный пакет Mac проверяется на наличие arm64 и x86_64 в приложении и встроенном Node. Для проверки архитектур сборке не нужна Rosetta.
-- На Windows используется системная звуковая дорожка. Выбор аудиодорожки в плеере доступен на Mac. Воспроизведение на физическом ПК и интерфейс на отдельном Intel Mac не проверялись.
+- 56 тестов движка. В том числе повтор запросов при обрыве связи, сохранение диапазона при скачивании и отказ от повторов при ошибке сертификата.
+- На Apple Silicon проверили продолжение просмотра, звук, скорость, пропуск и переход с первой серии на вторую. Когда третьей серии на диске нет, четвёртая не запускается.
+- В Windows проверили установку, обновление Setup и Portable с 0.7.1, сохранение тестового профиля и выбор второй дорожки у видео с двумя языками. Для тестов использовался виртуальный компьютер GitHub Actions. Отдельного Intel Mac для проверки не было.
 
 ## English
 
-**Windows now follows the Mac layout.** Home features a banner and poster grid. Use Ctrl+F to find a title, pick a season, voice and quality, or Ctrl+O to import a local file. Expand a title in Storage to inspect individual seasons and episodes. The Windows player uses the default audio track.
+Resume a saved episode from Home, adjust playback speed, switch local versions and audio tracks, or let the next consecutive episode play. Press **S** to skip an intro or credits using adjustable season timers. On Windows, switching embedded tracks needs FFmpeg and temporary space.
 
-**On 0.7.0** choose **Settings → Updates → Check for updates → Update**. From 0.6.0 install 0.7.1 manually once. The updater preserves the library and settings.
+F2W uses your system proxy. **Direct retries may reveal your IP.** Disable them under **Settings → Network**. Upgrade from 0.7.x via **Settings → Updates**. Install manually once if you are on 0.6.0.
 
-Windows builds are unsigned. The Mac app is ad hoc signed without notarization. Updates verify the size and SHA-256 reported by GitHub. The update source is this repository.
+## Сборки · Builds
 
-[MIT](https://github.com/IakovlevKirill/F2W/blob/v0.7.1/LICENSE) · [Report a problem / Сообщить о проблеме](https://github.com/IakovlevKirill/F2W/issues)
+[Проверки Windows / Windows checks](https://github.com/IakovlevKirill/F2W/actions/runs/52669825926) · [MIT](https://github.com/IakovlevKirill/F2W/blob/v0.8.0/LICENSE) · [Сообщить о проблеме / Report a problem](https://github.com/IakovlevKirill/F2W/issues)
+
+На Mac используется локальная подпись без нотариального заверения Apple. Windows может предупредить о неизвестном издателе. Сверьте контрольные суммы перед установкой.
+
+The Mac app is ad hoc signed and has no Apple notarization. Windows may show an unknown publisher warning. Check the SHA-256 sums before installing.
