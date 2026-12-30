@@ -6,15 +6,15 @@
 
 I built this before a flight. I wanted to pick a season and a dub at home, open my laptop on the plane and keep watching where I left off. F2W is a small desktop video finder, download checker and offline player. I use it on my Mac and put it here for friends. Enjoy!
 
-## Download 0.8.2
+## Download 0.8.3
 
 | System | File | How to run |
 | --- | --- | --- |
-| Windows 10/11 x64 | [Setup EXE](https://github.com/IakovlevKirill/F2W/releases/download/v0.8.2/F2W-0.8.2-Windows-x64-Setup.exe) | Pick an installer language and follow the wizard |
-| Windows 10/11 x64 | [Portable ZIP](https://github.com/IakovlevKirill/F2W/releases/download/v0.8.2/F2W-0.8.2-Windows-x64.zip) | Extract the whole folder to a writable location and open `F2W.exe` |
-| macOS 14+ · Apple Silicon and Intel | [Universal DMG](https://github.com/IakovlevKirill/F2W/releases/download/v0.8.2/F2W-0.8.2-macOS-Universal.dmg) | Open the image and double-click `Install.command` |
+| Windows 10/11 x64 | [Setup EXE](https://github.com/IakovlevKirill/F2W/releases/download/v0.8.3/F2W-0.8.3-Windows-x64-Setup.exe) | Pick an installer language and follow the wizard |
+| Windows 10/11 x64 | [Portable ZIP](https://github.com/IakovlevKirill/F2W/releases/download/v0.8.3/F2W-0.8.3-Windows-x64.zip) | Extract the whole folder to a writable location and open `F2W.exe` |
+| macOS 14+ · Apple Silicon and Intel | [Universal DMG](https://github.com/IakovlevKirill/F2W/releases/download/v0.8.3/F2W-0.8.3-macOS-Universal.dmg) | Open the image and double-click `Install.command` |
 
-[SHA-256 checksums](https://github.com/IakovlevKirill/F2W/releases/download/v0.8.2/SHA256SUMS.txt) · [Release notes](RELEASE.md) · [Third-party tools](THIRD_PARTY.md) · [MIT](LICENSE)
+[SHA-256 checksums](https://github.com/IakovlevKirill/F2W/releases/download/v0.8.3/SHA256SUMS.txt) · [Release notes](RELEASE.md) · [Third-party tools](THIRD_PARTY.md) · [MIT](LICENSE)
 
 Allow an internet connection for initial tool setup and new downloads. **Saved videos play offline.** The app includes Node.js. Video tools and antivirus definitions are installed separately. No browser, account or local web server is required.
 
@@ -40,7 +40,7 @@ Click a title in Storage to expand its seasons and episodes. Press **Ctrl+F** to
 
 ## Playback
 
-Click anywhere on a saved series or episode row. Click the Home banner to start or resume playback. Use Back to return to the episode list with the current episode highlighted. Click **Episodes** above the timeline or press **E** to see all downloaded episodes of the current show by season. You can jump to any of them in full screen. Press **Esc** to close the list first.
+Click the F2W logo in the sidebar to return Home. Click anywhere on a saved series or episode row. Click the Home banner to start or resume playback. Use Back to return to the episode list with the current episode highlighted. Click **Episodes** above the timeline or press **E** to see all downloaded episodes of the current show by season. You can jump to any of them in full screen. Press **Esc** to close the list first.
 
 **Continue watching** on Home opens the last unfinished video. Each file keeps its own position. Autoplay follows consecutive episodes of the same season, voice and quality. It stops at gaps.
 
