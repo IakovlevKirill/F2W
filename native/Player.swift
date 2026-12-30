@@ -200,7 +200,11 @@ struct PlayerScreen:View {
         .onReceive(NotificationCenter.default.publisher(for:.AVPlayerItemDidPlayToEndTime)){event in
             guard let item=event.object as? AVPlayerItem,item===m.player.currentItem else{return}
             m.savePosition()
-            if m.autoplay,let next=m.nextVideo {m.play(next,reset:true)}
+            // AVPlayer can still pause the player as it finishes delivering this notification.
+            DispatchQueue.main.async {
+                guard item===m.player.currentItem,m.autoplay,let next=m.nextVideo else{return}
+                m.play(next,reset:true)
+            }
         }
     }
 }
