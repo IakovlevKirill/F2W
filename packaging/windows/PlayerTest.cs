@@ -18,11 +18,14 @@ static class PlayerTest {
     static void Check(bool ok,string message){if(!ok)throw new Exception(message);}
     static void Stage(string name){Console.WriteLine(DateTime.UtcNow.ToString("O")+" "+name);}
     static async Task Exercise(){
-        Stage("Library");
-        await (Task)Call("Navigate","Медиатека");
+        // F2W.exe --smoke has already opened the populated library. Exercise the
+        // controls separately with the same verified file and its actual tracks.
+        var directory=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"F2W Data",".data","library");
+        var json=File.ReadAllText(Path.Combine(directory,"sample.json"));
+        var row=(Row)new System.Web.Script.Serialization.JavaScriptSerializer().DeserializeObject(json);
+        row["name"]=row["title"];row["directory"]=directory;
+        var local=(List<Row>)Field("local");local.Add(row);
         await Task.Delay(150);
-        var local=(List<Row>)Field("local");
-        Check(local.Count==1,"Expected a single synthetic clip");
         Stage("Play");Call("Play",local[0],false,null);
         var video=(MediaElement)Field("video");
         Check(video!=null,"Missing player");
@@ -42,6 +45,8 @@ static class PlayerTest {
         Console.WriteLine("WPF MediaOpened and seek OK");
     }
     [STAThread] public static int Main(){
+        var log=new StreamWriter(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"player.log")){AutoFlush=true};
+        Console.SetOut(log);Console.SetError(log);
         Task.Delay(30000).ContinueWith(t=>{Console.Error.WriteLine("Player timed out");Environment.Exit(1);});
         try{return Run();}catch(Exception e){Console.Error.WriteLine(e);return 1;}
     }

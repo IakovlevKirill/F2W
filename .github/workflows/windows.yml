@@ -60,10 +60,17 @@ jobs:
         timeout-minutes: 2
         run: |
           $fw = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
-          & "$fw\csc.exe" /nologo /target:exe /platform:x64 /codepage:65001 /out:.local\player-test\Test.exe /r:"$fw\WPF\PresentationCore.dll" /r:"$fw\WPF\PresentationFramework.dll" /r:"$fw\WPF\WindowsBase.dll" /r:System.Xaml.dll packaging\windows\PlayerTest.cs
+          & "$fw\csc.exe" /nologo /target:winexe /platform:x64 /codepage:65001 /out:.local\player-test\Test.exe /r:"$fw\WPF\PresentationCore.dll" /r:"$fw\WPF\PresentationFramework.dll" /r:"$fw\WPF\WindowsBase.dll" /r:System.Xaml.dll /r:System.Web.Extensions.dll packaging\windows\PlayerTest.cs
           if ($LASTEXITCODE) {throw 'Test harness compile failed'}
-          & .\.local\player-test\Test.exe
-          if ($LASTEXITCODE) {throw 'Player smoke test failed'}
+          $smoke = Start-Process .\.local\player-test\F2W.exe -ArgumentList '--smoke' -PassThru
+          if (!$smoke.WaitForExit(30000) -or $smoke.ExitCode) {
+            Get-Content "$env:TEMP\f2w-smoke.log" -Tail 14
+            throw 'Populated library failed'
+          }
+          $test = Start-Process .\.local\player-test\Test.exe -PassThru
+          $done = $test.WaitForExit(40000)
+          Get-Content .\.local\player-test\player.log
+          if (!$done -or $test.ExitCode) {throw 'Player smoke test failed'}
       - uses: actions/upload-artifact@v4
         with:
           name: F2W-Windows
