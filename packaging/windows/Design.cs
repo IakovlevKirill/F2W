@@ -104,9 +104,10 @@ partial class F2W {
     TextBox query;
     Border side;
     DockPanel toolbar;
+    Button goButton;
     void Menu(){
         rail.Children.Clear();caption.Text=L(page);placeholder.Text=L("Фильмы, сериалы и аниме");
-        query.ToolTip=placeholder.Text;
+        query.ToolTip=placeholder.Text;goButton.ToolTip=L("Поиск");
         var mark=new Shape{Data=Geometry.Parse("M0,99.5 L28.5,10.5 74.8,10.5 76.5,0 100,21.3 70.1,43 72,32 47,32 42,47.3 66.3,47.3 59.7,67.8 35.3,67.8 25,99.5 Z"),
             Fill=Fade("#D1F0FF","#668FF5"),Stretch=Stretch.Fill,Width=42,Height=35};
         var top=Stack(Gap(Across(mark,Gap(Stack(Text("F2W",24,ink,true),Text("F R E E   T O   W A T C H",9,muted,true)),10)),11,19,0,27));
@@ -114,7 +115,8 @@ partial class F2W {
         foreach(var k in new[]{"Главная","Поиск","Медиатека","Загрузки","Настройки","Добавить видео"}){
             var active=page==k;
             var count=k=="Медиатека"?libraryCount:k=="Загрузки"?downloadCount:0;
-            var label=Split(Text(count>0?count.ToString():"",11,muted),Single(L(k),14,ink),true);
+            var title=Single(L(k),14,ink);title.FontWeight=FontWeights.SemiBold;
+            var label=Split(Text(count>0?count.ToString():"",11,muted),title,true);
             var b=Tap(Split(Gap(Icon(k,active?blue:muted,18),0,0,12),label),()=>k=="Добавить видео"?Import():Navigate(k),active?BrushOf("#19FFFFFF"):null);
             b.Height=41;b.Padding=new Thickness(13,0,13,0);
             (k=="Настройки"||k=="Добавить видео"?bottom:top).Children.Add(Gap(b,0,0,0,6));
@@ -146,8 +148,8 @@ partial class F2W {
             clear.Visibility=query.Text.Length==0?Visibility.Collapsed:Visibility.Visible;
         };
         query.KeyDown+=async (s,e)=>{if(e.Key==System.Windows.Input.Key.Enter)await Guard(Search);};
-        var go=Tap(Icon("go",Brushes.Black,19),Search,blue,20,L("Поиск"));go.Height=go.Width=38;
-        return Gap(Split(Across(field,Gap(go,12)),Split(prefix,caption),true),30,20,30,20);
+        goButton=Tap(Icon("go",Brushes.Black,19),Search,blue,20);goButton.Height=goButton.Width=38;
+        return Gap(Split(Across(field,Gap(goButton,12)),Split(prefix,caption),true),30,20,30,20);
     }
     [DllImport("dwmapi.dll")]
     static extern int DwmSetWindowAttribute(IntPtr handle,int attribute,ref int value,int size);
@@ -164,7 +166,8 @@ partial class F2W {
         DockPanel.SetDock(side,Dock.Left);shell.Children.Add(side);
         toolbar=Toolbar();DockPanel.SetDock(toolbar,Dock.Top);shell.Children.Add(toolbar);
         DockPanel.SetDock(notice,Dock.Top);shell.Children.Add(Gap(notice,30,0,30,0));
-        notice.IsHitTestVisible=false;notice.Padding=new Thickness(0,0,0,10);
+        notice.Cursor=Cursors.Hand;notice.Padding=new Thickness(0,0,0,10);
+        notice.MouseLeftButtonUp+=(s,e)=>{if(!maintenance)notice.Text="";};
         var empty=new System.Windows.Data.Binding("Text"){Source=notice,Converter=new NoticeVisibility()};
         notice.SetBinding(VisibilityProperty,empty);
         scroll.Content=Gap(body,30,0,30,36);shell.Children.Add(scroll);Content=shell;

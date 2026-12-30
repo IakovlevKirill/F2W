@@ -62,10 +62,13 @@ partial class F2W {
         }catch(Exception e){Log("Poster unavailable: "+e.Message);}
         finally{slots.Release();}
     }
+    readonly List<Task> previewTasks=new List<Task>();
+    bool preview;
     Border Poster(string source,double width,double height,int radius){
         var frame=Box(Icon("film",muted,width<60?15:30),radius,0,Fade("#353538","#19191B"));
         frame.Width=width;frame.Height=height;
-        if(!String.IsNullOrEmpty(source)&&!smoke){
+        if(preview)previewTasks.Add(LoadArt(frame,source,height>280?1600:360,generation));
+        else if(!String.IsNullOrEmpty(source)&&!smoke){
             frame.Loaded+=async (s,e)=>{if(frame.Child!=null)await LoadArt(frame,source,height>280?1600:360,generation);};
         }
         return frame;
@@ -94,7 +97,8 @@ partial class F2W {
         bool useAnime=series.Count>0&&!alternate;
         var feature=useAnime?series.FirstOrDefault(r=>N(prefs,Key(r))>1)??series[0]:local.FirstOrDefault(r=>Key(r)=="ok-7297997474550-1-480"||S(r,"name").StartsWith("Банши"));
         var hero=new Grid{Height=310};
-        var art=Poster(useAnime?overlordBanner:banner,Double.NaN,310,22);art.Child=null;
+        var art=Poster(useAnime?overlordBanner:banner,Double.NaN,310,22);
+        if(art.Child!=null)art.Child.Opacity=0;
         hero.Children.Add(art);hero.Children.Add(Box(null,22,0,Fade("#EE000000","#00000000",0)));
         hero.Children.Add(Box(null,22,0,Fade("#00000000","#98000000",90)));
         string title=useAnime?L("Повелитель"):L("Банши");

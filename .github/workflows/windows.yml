@@ -26,10 +26,11 @@ jobs:
           $bin = "$env:LOCALAPPDATA\Programs\F2W"
           $setup = Start-Process .\.local\F2W-Windows-x64.exe -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -PassThru
           if (!$setup.WaitForExit(60000) -or $setup.ExitCode) { throw 'Setup failed' }
-          $app = Start-Process "$bin\F2W.exe" -ArgumentList '--smoke' -PassThru
+          $app = Start-Process "$bin\F2W.exe" -ArgumentList '--smoke --preview' -PassThru
           $done = $app.WaitForExit(45000)
           Get-Content "$env:TEMP\f2w-smoke.log" -ErrorAction Continue
           if (!$done -or $app.ExitCode) { throw "Smoke test failed ($($app.ExitCode))" }
+          Copy-Item "$env:TEMP\home-ru.png" ".local\windows-home-ru.png"
           .\packaging\windows\test-update.ps1
           $un = Start-Process "$bin\unins000.exe" -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -PassThru
           if (!$un.WaitForExit(60000) -or $un.ExitCode -or (Test-Path "$bin\F2W.exe")) { throw 'Uninstall failed' }

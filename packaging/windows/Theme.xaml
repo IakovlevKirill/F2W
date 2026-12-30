@@ -16,6 +16,37 @@
       <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5"/></Trigger>
     </ControlTemplate.Triggers>
   </ControlTemplate>
+  <ControlTemplate x:Key="Switch" TargetType="CheckBox">
+    <StackPanel Orientation="Horizontal" Background="Transparent">
+      <Border Name="track" Background="#505058" CornerRadius="10" Height="20" Width="34" Padding="2" Margin="0,0,9,0">
+        <Ellipse Name="dot" Height="16" Width="16" HorizontalAlignment="Left" Fill="White"/>
+      </Border>
+      <ContentPresenter VerticalAlignment="Center"/>
+    </StackPanel>
+    <ControlTemplate.Triggers>
+      <Trigger Property="IsChecked" Value="True">
+        <Setter TargetName="track" Property="Background" Value="#8FC2FF"/>
+        <Setter TargetName="dot" Property="Fill" Value="#17191B"/>
+        <Setter TargetName="dot" Property="HorizontalAlignment" Value="Right"/>
+      </Trigger>
+      <Trigger Property="IsMouseOver" Value="True"><Setter Property="Opacity" Value="0.85"/></Trigger>
+    </ControlTemplate.Triggers>
+  </ControlTemplate>
+  <ControlTemplate x:Key="Timeline" TargetType="Slider">
+    <Grid Height="24" Background="Transparent">
+      <Track Name="PART_Track">
+        <Track.DecreaseRepeatButton><RepeatButton Command="Slider.DecreaseLarge"><RepeatButton.Template>
+          <ControlTemplate TargetType="RepeatButton"><Border Height="5" CornerRadius="2" Background="#8FC2FF"/></ControlTemplate>
+        </RepeatButton.Template></RepeatButton></Track.DecreaseRepeatButton>
+        <Track.Thumb><Thumb Width="14" Height="14"><Thumb.Template><ControlTemplate TargetType="Thumb">
+          <Ellipse Fill="#FAFAFA"/>
+        </ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+        <Track.IncreaseRepeatButton><RepeatButton Command="Slider.IncreaseLarge"><RepeatButton.Template>
+          <ControlTemplate TargetType="RepeatButton"><Border Height="5" CornerRadius="2" Background="#55555B"/></ControlTemplate>
+        </RepeatButton.Template></RepeatButton></Track.IncreaseRepeatButton>
+      </Track>
+    </Grid>
+  </ControlTemplate>
   <ControlTemplate x:Key="Field" TargetType="TextBox">
     <Border Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}" CornerRadius="9">
       <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center"/>

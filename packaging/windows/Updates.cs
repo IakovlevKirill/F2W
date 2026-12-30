@@ -16,7 +16,7 @@ partial class F2W {
     bool AutoUpdate {get{return S(prefs,"disableUpdates")!="1";}}
     void Automatic(bool enabled){prefs["disableUpdates"]=enabled?"0":"1";Save();}
     void UpdateSettings(){
-        var auto=new CheckBox {Content=L("Проверять обновления при запуске"),Foreground=Brushes.White,IsChecked=AutoUpdate,VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(9)};
+        var auto=new CheckBox {Template=(ControlTemplate)Resources["Switch"],FontSize=14,Cursor=System.Windows.Input.Cursors.Hand,Content=L("Проверять обновления при запуске"),Foreground=Brushes.White,IsChecked=AutoUpdate,VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(9)};
         auto.Click+=(s,e)=>Automatic(auto.IsChecked==true);
         var row=new WrapPanel();
         row.Children.Add(auto);row.Children.Add(Btn(L("Проверить обновления"),()=>CheckUpdate(false)));
@@ -44,7 +44,7 @@ partial class F2W {
         var dialog=new Window {Owner=this,Title="F2W  "+current+"  →  "+S(next,"version"),Width=480,SizeToContent=SizeToContent.Height,WindowStartupLocation=WindowStartupLocation.CenterOwner,ResizeMode=ResizeMode.NoResize,Background=Background,Foreground=Brushes.White};
         var stack=new StackPanel {Margin=new Thickness(18)};
         stack.Children.Add(Text(L("Скачать обновление и перезапустить F2W?"),17));
-        var disable=new CheckBox {Foreground=Brushes.White,Content=L("Больше не показывать"),Margin=new Thickness(8,12,8,15),IsChecked=!AutoUpdate};
+        var disable=new CheckBox {Template=(ControlTemplate)Resources["Switch"],FontSize=14,Cursor=System.Windows.Input.Cursors.Hand,Foreground=Brushes.White,Content=L("Больше не показывать"),Margin=new Thickness(8,12,8,15),IsChecked=!AutoUpdate};
         stack.Children.Add(disable);
         var actions=new StackPanel {Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right};
         actions.Children.Add(Gap(ActionBtn(L("Позже"),()=>dialog.DialogResult=false),0,0,9));
