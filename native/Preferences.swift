@@ -68,6 +68,14 @@ struct PreferencesPanel:View {
                     ForEach(languages,id:\.0){lang in Text(lang.1).tag(lang.0)}
                 }.labelsHidden().pickerStyle(.segmented)
             }
+            block(L("Обновления")+"  ·  F2W "+AppUpdate.installed,"arrow.triangle.2.circlepath"){
+                HStack{
+                    Toggle(L("Проверять обновления при запуске"),isOn:$m.automaticUpdates).toggleStyle(.switch).controlSize(.small)
+                    Spacer()
+                    Button(L("Проверить обновления")){m.checkUpdate()}.disabled(m.checkingUpdate || locked)
+                }
+                if !m.updateStatus.isEmpty {Text(L(m.updateStatus)).foregroundStyle(secondaryInk)}
+            }
             block("Папка с видео","folder"){
                 Text(folder).foregroundStyle(secondaryInk).textSelection(.enabled).fixedSize(horizontal:false,vertical:true)
                 HStack{
@@ -84,7 +92,7 @@ struct PreferencesPanel:View {
                     Button(L("Обновить базы")){perform("prepare")}
                 }.disabled(locked)
             }
-            block("F2W  0.6.0","info.circle"){
+            block("Удалить F2W навсегда…","trash"){
                 Text(L("Приложение, его видео и настройки будут удалены безвозвратно. Исходники импорта сохранятся.")).foregroundStyle(secondaryInk)
                 Button(L("Удалить F2W навсегда…"),role:.destructive){uninstall()}.foregroundStyle(.red).disabled(locked)
             }

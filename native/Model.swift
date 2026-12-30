@@ -18,6 +18,11 @@ struct Page {
     @Published var disk:DiskInfo?
     @Published var removing=false
     @Published var maintenance=false
+    @Published var automaticUpdates = !UserDefaults.standard.bool(forKey:"hideUpdatePrompts") {
+        didSet {UserDefaults.standard.set(!automaticUpdates,forKey:"hideUpdatePrompts")}
+    }
+    @Published var checkingUpdate=false
+    @Published var updateStatus=""
     var lastRead=Date.distantPast
     var readID=UUID()
     @Published var stack=[Page]()
@@ -68,6 +73,7 @@ struct Page {
             Task { @MainActor in self?.savePosition() }
         }
         Task {
+            checkUpdate(automatic:true)
             while !Task.isCancelled {
                 await refresh()
                 try? await Task.sleep(for:.seconds(1.5))
