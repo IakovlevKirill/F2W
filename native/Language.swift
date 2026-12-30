@@ -20,7 +20,7 @@ private let words:[String:[String]] = {
 Титры до конца|Credits at the end|Durée du générique de fin|Abspann am Ende|片尾时长
 Интервалы в секундах для этого сезона или видео. Ноль отключает пропуск.|Seconds for this season or video. Set length to zero to disable.|Secondes pour cette saison ou vidéo. Durée nulle pour désactiver.|Sekunden für diese Staffel oder dieses Video. Länge null deaktiviert die Funktion.|按季或视频设置秒数。时长为零时禁用。
 Горячие клавиши|Shortcuts|Raccourcis|Tastenkürzel|快捷键
-Пробел — пауза · ← → 10 с · ↑ ↓ звук · F экран · M без звука · P назад · N далее · S пропуск|Space pause · ← → 10s · ↑ ↓ volume · F full screen · M mute · P previous · N next · S skip|Espace pause · ← → 10 s · ↑ ↓ volume · F plein écran · M muet · P précédent · N suite · S passer|Leertaste Pause · ← → 10 s · ↑ ↓ Lautstärke · F Vollbild · M stumm · P zurück · N weiter · S überspringen|空格 暂停 · ← → 10 秒 · ↑ ↓ 音量 · F 全屏 · M 静音 · P 上一集 · N 下一集 · S 跳过
+Пробел — пауза · ← → 10 с · ↑ ↓ звук · F экран · M без звука · E серии · P назад · N далее · S пропуск|Space pause · ← → 10s · ↑ ↓ volume · F full screen · M mute · E episodes · P previous · N next · S skip|Espace pause · ← → 10 s · ↑ ↓ volume · F plein écran · M muet · E épisodes · P précédent · N suite · S passer|Leertaste Pause · ← → 10 s · ↑ ↓ Lautstärke · F Vollbild · M stumm · E Folgen · P zurück · N weiter · S überspringen|空格 暂停 · ← → 10 秒 · ↑ ↓ 音量 · F 全屏 · M 静音 · E 剧集 · P 上一集 · N 下一集 · S 跳过
 Свободно на диске|Free on disk|Espace libre|Freier Speicher|磁盘可用空间
 На этом компьютере|On this PC|Sur cet ordinateur|Auf diesem PC|在此电脑上
 Откройте поиск или добавьте видео с компьютера.|Search or add a video from your PC.|Recherchez ou ajoutez une vidéo de votre PC.|Suche oder füge ein Video vom PC hinzu.|搜索或添加电脑上的视频。

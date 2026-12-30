@@ -20,8 +20,7 @@ partial class F2W {
         return new LinearGradientBrush((Color)ColorConverter.ConvertFromString(a),(Color)ColorConverter.ConvertFromString(b),angle);
     }
     static readonly Dictionary<string,string> paths=new Dictionary<string,string>{
-        {"previousEpisode","M5,4 V20 M19,4 L8,12 19,20 Z"},
-        {"nextEpisode","M19,4 V20 M5,4 L16,12 5,20 Z"},
+        {"episodes","M3,5 H4 M9,5 H21 M3,12 H4 M9,12 H21 M3,19 H4 M9,19 H21"},
         {"volume","M2,9 H6 L12,4 V20 L6,15 H2 Z M16,8 Q20,12 16,16 M19,5 Q26,12 19,19"},
         {"mute","M2,9 H6 L12,4 V20 L6,15 H2 Z M16,9 L22,15 M16,15 L22,9"},
         {"full","M3,9 V3 H9 M15,3 H21 V9 M21,15 V21 H15 M9,21 H3 V15"},

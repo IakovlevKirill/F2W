@@ -18,7 +18,10 @@ partial class F2W {
     int trackIndex;
     WindowState previousState;
     Slider timeline,volume;
-    Button toggle,sound,skip,previous,forward,settings;
+    Button toggle,sound,skip,previous,forward,settings,episodesButton;
+    StackPanel episodeControls;
+    Border episodePanel;
+    ScrollViewer episodeScroll;
     Popup options;
     TextBlock played,length;
     FrameworkElement playerHead,playerBar;
@@ -36,18 +39,75 @@ partial class F2W {
     }
     Row NextFile(){return Neighbor("nextKey");}
     Row PreviousFile(){return Neighbor("previousKey");}
+    bool IsSeries {get{return currentVideo!=null && currentVideo.ContainsKey("saved") && Saved(currentVideo).ContainsKey("episode");}}
     void UpdateNeighbors(){
-        bool serial=currentVideo.ContainsKey("nextKey")||currentVideo.ContainsKey("previousKey")||
-            (currentVideo.ContainsKey("saved")&&Saved(currentVideo).ContainsKey("episode"));
-        previous.Visibility=forward.Visibility=serial?Visibility.Visible:Visibility.Collapsed;
         previous.IsEnabled=PreviousFile()!=null;
         forward.IsEnabled=NextFile()!=null;
     }
+    List<Row> SeriesFiles(){
+        var group=S(Saved(currentVideo),"group");
+        return local.Where(r=>r.ContainsKey("saved") && S(Saved(r),"group")==group && Saved(r).ContainsKey("episode"))
+            .OrderBy(r=>N(Saved(r),"season")).ThenBy(r=>N(Saved(r),"episode"))
+            .ThenBy(r=>S(r,"studio")).ThenByDescending(r=>N(r,"quality")).ToList();
+    }
+    Button EpisodeControl(string icon,string title,string key,Action action,bool trailing=false){
+        var label=Text(L(title),14,ink,true);
+        var symbol=Icon(icon,blue,16);
+        var content=trailing?Across(label,Gap(symbol,8)):Across(Gap(symbol,0,0,8),label);
+        var button=Clickable(content,action,surface,18,L(title)+" ("+key+")");
+        button.Padding=new Thickness(15,8,15,8);
+        button.HorizontalContentAlignment=HorizontalAlignment.Center;
+        return button;
+    }
+    bool ChoosingEpisode {get{return episodePanel!=null && episodePanel.Visibility==Visibility.Visible;}}
+    void CloseEpisodes(){
+        if(episodePanel==null)return;
+        episodePanel.Visibility=Visibility.Collapsed;
+        episodePanel.Child=null;episodeScroll=null;
+        lastMotion=DateTime.UtcNow;
+    }
+    void ToggleEpisodes(){
+        if(!IsSeries)return;
+        if(ChoosingEpisode){CloseEpisodes();return;}
+        var rows=Stack();
+        Button selected=null;
+        foreach(var season in SeriesFiles().GroupBy(r=>N(Saved(r),"season"))){
+            rows.Children.Add(Gap(Text(L("Сезон")+" "+season.Key,13,blue,true),10,10,0,6));
+            foreach(var file in season){
+                bool current=Key(file)==playing;
+                var title=L("Серия")+" "+S(Saved(file),"episode");
+                var info=VideoInfo(file);
+                var description=Stack(Single(title,15,current?blue:ink,true),Gap(Single(info,12,muted),0,3));
+                var seconds=current?video.Position.TotalSeconds:N(prefs,Key(file));
+                if(seconds>1 && N(file,"duration")>0)description.Children.Add(Gap(Meter(seconds/N(file,"duration"),blue),0,7));
+                var mark=Icon(current?"check":"play",current?blue:muted,15);
+                var pick=Clickable(Gap(Split(Gap(mark,16),description,true),12,9,12,9),()=>{
+                    CloseEpisodes();
+                    if(!current)Play(file);
+                },current?BrushOf("#293E9CFF"):Brushes.Transparent,10,title+" · "+info);
+                if(current)selected=pick;
+                rows.Children.Add(Gap(pick,0,0,0,3));
+            }
+        }
+        var close=Round("clear",CloseEpisodes,L("Закрыть"));
+        var header=Split(close,Stack(Text(L("Серии"),18,ink,true),Single(L(S(Saved(currentVideo),"title")),13,muted)),true);
+        episodeScroll=new ScrollViewer{Content=rows,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled};
+        episodePanel.Child=SplitTop(Gap(header,6,2,3,10),episodeScroll);
+        episodePanel.Visibility=Visibility.Visible;
+        if(selected!=null)selected.Loaded+=(s,e)=>selected.BringIntoView();
+        episodePanel.Opacity=0;FadeTo(episodePanel,1,140);
+        playerBar.Visibility=Visibility.Visible;
+    }
+    static DockPanel SplitTop(UIElement header,UIElement rest){
+        var panel=new DockPanel();
+        DockPanel.SetDock(header,Dock.Top);
+        panel.Children.Add(header);panel.Children.Add(rest);
+        return panel;
+    }
     Task BackFromVideo(){
-        var saved=currentVideo.ContainsKey("saved")?Saved(currentVideo):null;
-        if(saved==null||!saved.ContainsKey("episode"))return Navigate("Медиатека");
-        var files=local.Where(r=>S(Saved(r),"group")==S(saved,"group"))
-            .OrderBy(r=>N(Saved(r),"season")).ThenBy(r=>N(Saved(r),"episode")).ToList();
+        if(!IsSeries)return Navigate("Медиатека");
+        var saved=Saved(currentVideo);
+        var files=SeriesFiles();
         if(files.Count==0)return Navigate("Медиатека");
         ShowSeries(L(S(saved,"title")),files,playing);
         return Task.FromResult(0);
@@ -66,8 +126,10 @@ partial class F2W {
     }
     void FitPlayer(){
         if(video==null)return;
-        video.Margin=full?new Thickness(0):new Thickness(0,60,0,105);
-        video.Height=Math.Max(200,shell.ActualHeight-(full?0:203)-(notice.Visibility==Visibility.Visible?36:0));
+        var extra=IsSeries?48:0;
+        video.Margin=full?new Thickness(0):new Thickness(0,60,0,105+extra);
+        if(episodePanel!=null)episodePanel.MaxHeight=Math.Max(180,Math.Min(460,shell.ActualHeight-(full?196:240)));
+        video.Height=Math.Max(200,shell.ActualHeight-(full?0:203+extra)-(notice.Visibility==Visibility.Visible?36:0));
     }
     void FullScreen(){
         if(video==null)return;
@@ -93,6 +155,7 @@ partial class F2W {
     void StopVideo(bool keepFull=false){
         if(video==null)return;
         if(full&&!keepFull)FullScreen();
+        CloseEpisodes();episodePanel=null;
         if(options!=null)options.IsOpen=false;
         playbackTimer.Stop();SaveTime();video.Stop();video.Close();video=null;opened=false;
         if(temporaryAudio&&!closing){var cleanup=ReleaseTrack();}
@@ -137,7 +200,12 @@ partial class F2W {
     async void PlayerKey(object sender,KeyEventArgs e){
         if(video==null||maintenance||Keyboard.Modifiers!=ModifierKeys.None||options!=null&&options.IsOpen)return;
         lastMotion=DateTime.UtcNow;
+        if(ChoosingEpisode && (e.Key==Keys.Escape||e.Key==Keys.E)){
+            if(!e.IsRepeat)CloseEpisodes();
+            e.Handled=true;return;
+        }
         switch(e.Key){
+            case Keys.E:if(!e.IsRepeat)ToggleEpisodes();break;
             case Keys.F:case Keys.F11:if(!e.IsRepeat)FullScreen();break;
             case Keys.Space:if(!e.IsRepeat)TogglePlayback();break;
             case Keys.M:if(!e.IsRepeat)Mute();break;
@@ -163,7 +231,7 @@ partial class F2W {
         skip.Visibility=action==0?Visibility.Collapsed:Visibility.Visible;
         if(action>0)skip.Content=Text(L(action==1?"Пропустить заставку":"Пропустить титры"),13,Brushes.Black,true);
         UpdateNeighbors();
-        bool hide=full&&!paused&&!options.IsOpen&&!playerBar.IsMouseOver&&!playerHead.IsMouseOver&&(DateTime.UtcNow-lastMotion).TotalSeconds>3;
+        bool hide=full&&!ChoosingEpisode&&!paused&&!options.IsOpen&&!playerBar.IsMouseOver&&!playerHead.IsMouseOver&&(DateTime.UtcNow-lastMotion).TotalSeconds>3;
         playerHead.Visibility=playerBar.Visibility=hide?Visibility.Hidden:Visibility.Visible;
     }
     async Task AudioTrack(int index){
@@ -248,7 +316,7 @@ partial class F2W {
             content.Children.Add(Gap(Split(input,Text(L(labels[i])),true),0,9));
         }
         content.Children.Add(Gap(Text(L("Интервалы в секундах для этого сезона или видео. Ноль отключает пропуск."),12,muted),0,9,0,15));
-        content.Children.Add(Text(L("Пробел — пауза · ← → 10 с · ↑ ↓ звук · F экран · M без звука · P назад · N далее · S пропуск"),13,muted));
+        content.Children.Add(Text(L("Пробел — пауза · ← → 10 с · ↑ ↓ звук · F экран · M без звука · E серии · P назад · N далее · S пропуск"),13,muted));
         options.Child=Box(new ScrollViewer{Content=content,MaxHeight=Math.Max(320,ActualHeight-175),VerticalScrollBarVisibility=ScrollBarVisibility.Auto},16,18,BrushOf("#27282D"));
         options.IsOpen=true;
     }
@@ -268,7 +336,12 @@ partial class F2W {
             else {paused=true;toggle.Content=Icon("play",Brushes.Black,20);}
         };
         var layer=new Grid{Background=Brushes.Black};
-        layer.MouseLeftButtonDown+=(s,e)=>{if(e.ClickCount==2)FullScreen();};
+        layer.PreviewMouseLeftButtonDown+=(s,e)=>{
+            if(ChoosingEpisode&&!episodePanel.IsMouseOver&&!episodesButton.IsMouseOver){
+                CloseEpisodes();e.Handled=true;
+            }
+        };
+        layer.MouseLeftButtonDown+=(s,e)=>{if(e.ClickCount==2&&!ChoosingEpisode)FullScreen();};
         var head=Split(Gap(Btn("‹   "+L("Назад"),BackFromVideo),0,0,18),Single(S(r,"name"),16,ink,true));
         playerHead=Box(Split(Gap(Text(VideoInfo(r),13,muted),12),head,true),0,12,BrushOf("#B0000000"));
         playerHead.VerticalAlignment=VerticalAlignment.Top;
@@ -281,16 +354,21 @@ partial class F2W {
         volume=new Slider{Template=(ControlTemplate)Resources["Timeline"],Width=98,Maximum=1,Value=prefs.ContainsKey("volume")?N(prefs,"volume"):.8,IsMoveToPointEnabled=true};
         video.Volume=volume.Value;
         volume.ValueChanged+=(s,e)=>{if(video!=player)return;if(video.IsMuted)Mute();video.Volume=volume.Value;prefs["volume"]=volume.Value;};
-        previous=Round("previousEpisode",Previous,L("Предыдущая серия")+" (P)");
-        forward=Round("nextEpisode",Next,L("Следующая серия")+" (N)");
+        previous=EpisodeControl("back","Предыдущая серия","P",Previous);
+        forward=EpisodeControl("next","Следующая серия","N",Next,true);
+        episodesButton=EpisodeControl("episodes","Серии","E",ToggleEpisodes);
+        episodesButton.Background=BrushOf("#353B86D9");
+        episodeControls=Across(previous,Gap(episodesButton,10,0,10),forward);
+        episodeControls.HorizontalAlignment=HorizontalAlignment.Center;
+        episodeControls.Visibility=IsSeries?Visibility.Visible:Visibility.Collapsed;
         UpdateNeighbors();
         settings=Round("Настройки",PlayerOptions,L("Воспроизведение"));
         options=new Popup{PlacementTarget=settings,Placement=PlacementMode.Top,StaysOpen=false,AllowsTransparency=true,Width=420};
         options.Closed+=(s,e)=>Save();
-        var actions=Across(previous,Gap(toggle,10),Gap(ActionBtn("−10",()=>Seek(player.Position.TotalSeconds-10)),10),
-            Gap(ActionBtn("+10",()=>Seek(player.Position.TotalSeconds+10)),7),Gap(forward,10),Gap(sound,16),Gap(volume,8));
+        var actions=Across(toggle,Gap(ActionBtn("−10",()=>Seek(player.Position.TotalSeconds-10)),10),
+            Gap(ActionBtn("+10",()=>Seek(player.Position.TotalSeconds+10)),7),Gap(sound,16),Gap(volume,8));
         var controls=Split(Across(settings,Gap(Round("full",FullScreen,L("На весь экран")),10)),actions,true);
-        playerBar=Box(Stack(seek,Gap(controls,0,8)),0,14,BrushOf("#C0000000"));
+        playerBar=Box(Stack(Gap(episodeControls,0,0,0,12),seek,Gap(controls,0,8)),0,14,BrushOf("#C0000000"));
         playerBar.VerticalAlignment=VerticalAlignment.Bottom;
         skip=Btn("",SkipNow,true);skip.Visibility=Visibility.Collapsed;
         skip.HorizontalAlignment=HorizontalAlignment.Right;skip.VerticalAlignment=VerticalAlignment.Bottom;
@@ -303,7 +381,13 @@ partial class F2W {
             FadeTo(player,1,170);FadeTo(opening,0,130);
         };
         player.MediaFailed+=(s,e)=>opening.Visibility=Visibility.Collapsed;
-        layer.Children.Add(player);layer.Children.Add(opening);layer.Children.Add(playerHead);layer.Children.Add(playerBar);layer.Children.Add(Gap(skip,0,0,20,119));
+        layer.Children.Add(player);layer.Children.Add(opening);layer.Children.Add(playerHead);layer.Children.Add(playerBar);layer.Children.Add(Gap(skip,0,0,20,IsSeries?167:119));
+        episodePanel=Box(null,18,14,BrushOf("#FA20232C"));
+        episodePanel.Visibility=Visibility.Collapsed;
+        episodePanel.VerticalAlignment=VerticalAlignment.Bottom;
+        episodePanel.HorizontalAlignment=HorizontalAlignment.Center;
+        episodePanel.Width=400;
+        layer.Children.Add(Gap(episodePanel,0,0,0,152));
         layer.Opacity=0;body.Children.Add(layer);FadeTo(layer,1,140);
         FitPlayer();persisted=at??(reset?0:N(prefs,playing));
         OpenSource(path,persisted);
