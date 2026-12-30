@@ -1,44 +1,36 @@
-# F2W 0.6.0 · Free to Watch
+# F2W 0.7.0 · Free to Watch
 
-Сделал себе перед перелётом маленький поисковик с проверкой файлов и встроенным плеером. Выбираешь сезон, озвучку и качество дома, а в самолёте просто открываешь медиатеку. Сам пользуюсь, делюсь с друзьями. Кайфуйте!
+**Обновление через GitHub.** Если сейчас установлена версия 0.6.0, поставьте этот выпуск вручную один раз. В следующий раз F2W сам предложит скачать и установить подходящую сборку.
 
 | Система · System | Файл · Download | Первый запуск · First launch |
 | --- | --- | --- |
-| Windows 10/11 x64 | [Setup EXE](https://github.com/IakovlevKirill/F2W/releases/download/v0.6.0/F2W-0.6.0-Windows-x64-Setup.exe) | Мастер установки · Run the wizard |
-| Windows 10/11 x64 | [Portable ZIP](https://github.com/IakovlevKirill/F2W/releases/download/v0.6.0/F2W-0.6.0-Windows-x64.zip) | Распакуйте всю папку · Extract and run `F2W.exe` |
-| macOS 14+ · Apple Silicon / Intel | [Universal DMG](https://github.com/IakovlevKirill/F2W/releases/download/v0.6.0/F2W-0.6.0-macOS-Universal.dmg) | Откройте образ · Run `Install.command` |
+| Windows 10/11 x64 | [Setup EXE](https://github.com/IakovlevKirill/F2W/releases/download/v0.7.0/F2W-0.7.0-Windows-x64-Setup.exe) | Мастер установки · Run the wizard |
+| Windows 10/11 x64 | [Portable ZIP](https://github.com/IakovlevKirill/F2W/releases/download/v0.7.0/F2W-0.7.0-Windows-x64.zip) | Распакуйте всю папку · Extract and run `F2W.exe` |
+| macOS 14+ · Apple Silicon / Intel | [Universal DMG](https://github.com/IakovlevKirill/F2W/releases/download/v0.7.0/F2W-0.7.0-macOS-Universal.dmg) | Откройте образ · Run `Install.command` |
 
-[SHA-256](https://github.com/IakovlevKirill/F2W/releases/download/v0.6.0/SHA256SUMS.txt) · [Инструкция](https://github.com/IakovlevKirill/F2W/blob/v0.6.0/README.ru.md) · [English guide](https://github.com/IakovlevKirill/F2W/blob/v0.6.0/README.md) · [Компоненты / Tools](https://github.com/IakovlevKirill/F2W/blob/v0.6.0/THIRD_PARTY.md)
+[SHA-256](https://github.com/IakovlevKirill/F2W/releases/download/v0.7.0/SHA256SUMS.txt) · [Инструкция](https://github.com/IakovlevKirill/F2W/blob/v0.7.0/README.ru.md) · [English guide](https://github.com/IakovlevKirill/F2W/blob/v0.7.0/README.md) · [Компоненты / Tools](https://github.com/IakovlevKirill/F2W/blob/v0.7.0/THIRD_PARTY.md)
 
-## Первый запуск
+## Изменения
 
-- **Windows.** В настройках нажмите «Настроить проверку» и подтвердите загрузку FFmpeg, ClamAV и антивирусных баз. Нужны .NET Framework 4.8 и системная поддержка H.264/AAC.
-- **Mac.** В установщике подтвердите установку приложения и отдельно — загрузку инструментов через Homebrew. Если Homebrew ещё нет, [установите его](https://brew.sh/) и повторите настройку в F2W.
-- Перед поездкой дождитесь завершения загрузок. Откройте одну серию из медиатеки с выключенным Wi-Fi и проверьте звук.
-
-## Что внутри
-
-- Одна карточка на тайтл, выбор сезона, озвучки и разрешения. Подбор доступного источника и загрузка недостающих серий.
-- Импорт MP4, MOV, M4V и MKV, проверка антивирусом и декодирование перед добавлением в медиатеку.
-- Пять языков интерфейса, перенос папки с видео, лимит 30 ГБ с возможностью изменения. Удаление отдельных серий, сезонов и тайтлов с подтверждением.
+- При запуске F2W проверяет последний стабильный релиз в фоне. Выберите «Обновить» для установки с перезапуском или «Позже», чтобы вернуться к предложению при следующем запуске.
+- В «Настройки → Обновления» есть версия приложения, ручная проверка и переключатель проверки при запуске.
+- Обновление сохраняет медиатеку и профиль. Windows Setup ставится поверх текущей версии, Portable обновляется из ZIP, на Mac заменяется только пакет приложения. Перед установкой сверяются размер и SHA-256 из метаданных GitHub.
+- Исправлено переполнение буфера при долгой загрузке антивирусных баз.
 
 | Windows | macOS |
 | --- | --- |
-| ![F2W Windows](https://raw.githubusercontent.com/IakovlevKirill/F2W/v0.6.0/docs/windows-ru.png) | ![F2W macOS](https://raw.githubusercontent.com/IakovlevKirill/F2W/v0.6.0/docs/macOS-ru.png) |
+| ![F2W Windows](https://raw.githubusercontent.com/IakovlevKirill/F2W/v0.7.0/docs/windows-ru.png) | ![F2W macOS](https://raw.githubusercontent.com/IakovlevKirill/F2W/v0.7.0/docs/macOS-ru.png) |
 
-## Проверки и ограничения
+## Проверки
 
-- 44 теста движка на Windows и на Mac. На Mac версии arm64 и x86_64 проверены на Apple Silicon, для x86_64 использовалась Rosetta. Отдельного Intel Mac для проверки интерфейса не было.
-- [На Windows](https://github.com/IakovlevKirill/F2W/actions/runs/52650049044) проверены установка и удаление, запуск установленной и переносимой версий, загрузка инструментов и обработка тестового MP4. Вывод звука на реальном ПК не проверялся.
-- На Windows интерфейс проще, без ручного переключения звуковой дорожки. Обработка выполняется с правами пользователя без песочницы macOS. Наличие видео в поиске не гарантирует, что источник отдаст файл. Сохраняйте только то, что вам разрешено скачивать.
-- Windows-сборки без цифровой подписи. На Mac локальная подпись без нотариального заверения Apple. Система может предупредить о неизвестном издателе.
+- 48 тестов движка. На Mac проверены скачивание реального DMG с GitHub, подпись, замена и откат на тестовой копии. Для Intel использовалась Rosetta.
+- [Windows CI](https://github.com/IakovlevKirill/F2W/actions/runs/52653832505) проверяет установку и перезапуск обеих версий с сохранением тестового профиля, а также обработку MP4.
+- Windows пока без сертификата издателя. На Mac локальная подпись без нотариального заверения. Обновления доверяют этому репозиторию GitHub. Воспроизведение на физическом ПК и интерфейс на отдельном Intel Mac не проверялись.
 
 ## English
 
-I built F2W to queue episodes before a flight and watch them offline. Search by title, choose a season, dub and resolution, or import your own video. Storage shows file sizes down to each episode. You can move the library, adjust the 30 GB limit and remove saved copies.
+**Install this version manually once if you are on 0.6.0.** From 0.7.0 onward, F2W checks for stable releases on GitHub. Choose **Update** to download, verify and restart, or **Later** to defer. Manage checks under **Settings → Updates**. Your library and settings stay in place.
 
-**Windows** users can choose Setup or the portable ZIP. Open **Settings → Set up validation** before the first download. **Mac** users get one DMG for Apple Silicon and Intel. Run **Install.command** and accept the optional Homebrew step. All packages need an internet connection to set up FFmpeg, ClamAV and definitions. Saved files play offline.
+Windows builds are unsigned. The Mac app is ad hoc signed without notarization. Updates verify the size and SHA-256 reported by GitHub. The update source is this repository.
 
-Windows is experimental and unsigned. The Mac app is ad hoc signed without notarization. Windows installation, removal, both launch modes and test video processing were checked in CI. Physical Intel hardware and Windows audio output were not tested.
-
-[MIT](https://github.com/IakovlevKirill/F2W/blob/v0.6.0/LICENSE) · [Report a problem / Сообщить о проблеме](https://github.com/IakovlevKirill/F2W/issues)
+[MIT](https://github.com/IakovlevKirill/F2W/blob/v0.7.0/LICENSE) · [Report a problem / Сообщить о проблеме](https://github.com/IakovlevKirill/F2W/issues)

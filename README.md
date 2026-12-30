@@ -6,15 +6,15 @@
 
 I built this before a flight. I wanted to pick a season and a dub at home, open my laptop on the plane and keep watching where I left off. F2W is a small desktop video finder, download checker and offline player. I use it on my Mac and put it here for friends. Enjoy!
 
-## Download 0.6.0
+## Download 0.7.0
 
 | System | File | How to run |
 | --- | --- | --- |
-| Windows 10/11 x64 | [Setup EXE](https://github.com/IakovlevKirill/F2W/releases/download/v0.6.0/F2W-0.6.0-Windows-x64-Setup.exe) | Pick an installer language and follow the wizard |
-| Windows 10/11 x64 | [Portable ZIP](https://github.com/IakovlevKirill/F2W/releases/download/v0.6.0/F2W-0.6.0-Windows-x64.zip) | Extract the whole folder to a writable location and open `F2W.exe` |
-| macOS 14+ · Apple Silicon and Intel | [Universal DMG](https://github.com/IakovlevKirill/F2W/releases/download/v0.6.0/F2W-0.6.0-macOS-Universal.dmg) | Open the image and double-click `Install.command` |
+| Windows 10/11 x64 | [Setup EXE](https://github.com/IakovlevKirill/F2W/releases/download/v0.7.0/F2W-0.7.0-Windows-x64-Setup.exe) | Pick an installer language and follow the wizard |
+| Windows 10/11 x64 | [Portable ZIP](https://github.com/IakovlevKirill/F2W/releases/download/v0.7.0/F2W-0.7.0-Windows-x64.zip) | Extract the whole folder to a writable location and open `F2W.exe` |
+| macOS 14+ · Apple Silicon and Intel | [Universal DMG](https://github.com/IakovlevKirill/F2W/releases/download/v0.7.0/F2W-0.7.0-macOS-Universal.dmg) | Open the image and double-click `Install.command` |
 
-[SHA-256 checksums](https://github.com/IakovlevKirill/F2W/releases/download/v0.6.0/SHA256SUMS.txt) · [Release notes](RELEASE.md) · [Third-party tools](THIRD_PARTY.md) · [MIT](LICENSE)
+[SHA-256 checksums](https://github.com/IakovlevKirill/F2W/releases/download/v0.7.0/SHA256SUMS.txt) · [Release notes](RELEASE.md) · [Third-party tools](THIRD_PARTY.md) · [MIT](LICENSE)
 
 Allow an internet connection for initial tool setup and new downloads. **Saved videos play offline.** The app includes Node.js. Video tools and antivirus definitions are installed separately. No browser, account or local web server is required.
 
@@ -35,6 +35,14 @@ The two screenshots show the same fictional library. Click either to enlarge it.
 5. For a file already on your computer, use **Import video**. F2W accepts MOV, MP4, M4V and MKV up to 1 GiB. It keeps the original in place and stores a checked copy.
 
 On Mac, **⌘F** focuses search, **⌘O** opens the importer and **Esc** returns from playback. If a file has multiple audio tracks, select one in the player. The experimental Windows client uses WPF and system media codecs. It currently has a simpler library without the Mac poster carousel or an in-player audio picker.
+
+## Updates from GitHub
+
+**Upgrading from 0.6.0?** Install this release once by hand. Quit F2W. Run Setup over the existing installation, or copy the extracted portable folder’s contents over the old files while keeping `F2W Data`. On Mac run the new DMG’s `Install.command`.
+
+From 0.7.0 onward F2W checks GitHub for the latest stable release in the background at launch. **Update** downloads the matching package, checks its size and SHA-256 against GitHub metadata, installs it and restarts F2W. **Later** defers until the next launch. **Don’t show again** disables startup checks. **Settings → Updates** lets you turn them back on or check manually.
+
+Finish playback and finish or cancel queued jobs before updating. The install folder must be writable. Portable builds keep their profile and media folder. Offline playback still works without access to GitHub. The check relies on the F2W repository on GitHub and does not provide an independent publisher signature.
 
 ## Installation and permissions
 
