@@ -93,6 +93,7 @@ partial class F2W {
         var series=local.Where(r=>S(r,"name").StartsWith("Повелитель")||S(r,"catalogTitle").StartsWith("Overlord")).OrderBy(r=>N(Saved(r),"season")).ThenBy(r=>N(Saved(r),"episode")).ToList();
         bool useAnime=series.Count>0&&!alternate;
         var feature=useAnime?series.FirstOrDefault(r=>N(prefs,Key(r))>1)??series[0]:local.FirstOrDefault(r=>Key(r)=="ok-7297997474550-1-480"||S(r,"name").StartsWith("Банши"));
+        ContinueTile();
         var hero=new Grid{Height=310};
         var art=Poster(useAnime?overlordBanner:banner,Double.NaN,310,22);
         if(art.Child!=null)art.Child.Opacity=0;
@@ -178,7 +179,8 @@ partial class F2W {
         body.Children.Add(Gap(Box(panel,16,20),0,0,0,14));
         foreach(var f in files){
             var ready=S(f,"action")=="play";
-            var btn=Btn(L(ready?"Смотреть":"Скачать"),async ()=>{
+            var queued=ready&&!local.Any(x=>Key(x)==Key(f));
+            var btn=Btn(L(queued?"Загрузки":ready?"Смотреть":"Скачать"),async ()=>{
                 if(ready){
                     var file=(await Call("jobs")).FirstOrDefault(x=>Key(x)==Key(f)&&S(x,"status")=="ready");
                     if(file!=null){Play(file);return;}

@@ -20,10 +20,17 @@ try {
   }
   await prepare()
   const file=join(dir,'input.mp4')
-  await run(await executable('ffmpeg'),['-f','lavfi','-i','testsrc2=size=640x360:rate=25','-f','lavfi','-i','anullsrc','-t','4','-c:v','libx264','-c:a','aac',file])
-  const {verify}=await import(new URL('verify.js',lib))
+  await run(await executable('ffmpeg'),['-f','lavfi','-i','testsrc2=size=640x360:rate=25','-f','lavfi','-i','anullsrc','-map','0:v','-map','1:a','-map','1:a','-metadata:s:a:0','language=rus','-metadata:s:a:1','language=eng','-t','4','-c:v','libx264','-c:a','aac',file])
+  const {verify,selectAudio}=await import(new URL('verify.js',lib))
   const result=await verify(file,dir,'mp4',4,console.log,undefined,undefined,360,128*1024**2)
   assert(result.size>0)
+  assert.equal(result.tracks.length,2)
+  const copy=await selectAudio(result.path,dir,1,4,128*1024**2)
+  const {stdout}=await run(await executable('ffprobe'),['-v','error','-select_streams','a','-show_entries','stream_tags=language','-of','json',copy])
+  const streams=JSON.parse(stdout).streams
+  assert.equal(streams.length,1)
+  assert.equal(streams[0].tags.language,'eng')
+  console.log('Verified secondary audio stream')
 } finally {
   process.chdir(cwd)
   await rm(dir,{recursive:true,force:true})

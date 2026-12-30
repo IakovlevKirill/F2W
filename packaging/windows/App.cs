@@ -106,12 +106,8 @@ partial class F2W:Window {
             return await response.Task;
         }finally{pending.Remove(token);}
     }
-    void StopVideo(){
-        if(video==null)return;
-        prefs[playing]=video.Position.TotalSeconds;Save();video.Stop();video.Close();video=null;
-    }
     void Clear(string key){
-        StopVideo();page=key;generation++;notice.Text="";body.Children.Clear();prefix.Children.Clear();scroll.ScrollToTop();
+        StopVideo(key=="player");page=key;generation++;notice.Text="";body.Children.Clear();prefix.Children.Clear();scroll.ScrollToTop();
         side.Visibility=toolbar.Visibility=key=="player"?Visibility.Collapsed:Visibility.Visible;
         shell.Background=key=="player"?(Brush)Brushes.Black:Fade("#1B1C22","#0F0F13");
         Menu();
@@ -125,9 +121,13 @@ partial class F2W:Window {
         if(File.Exists(pref))prefs=json.Deserialize<Row>(File.ReadAllText(pref));
         lang=Math.Max(0,Array.IndexOf(codes,S(prefs,"lang")));
         LayoutShell();
+        shell.SizeChanged+=(s,e)=>FitPlayer();
+        playbackTimer.Tick+=(s,e)=>TickPlayback();
+        PreviewKeyDown+=PlayerKey;
+        PreviewMouseMove+=(s,e)=>{if(video!=null)lastMotion=DateTime.UtcNow;};
         Closing+=(s,e)=>{if(maintenance){e.Cancel=true;return;}closing=true;timer.Stop();StopVideo();worker.StandardInput.Close();};
         timer.Tick+=async (s,e)=>{
-            if(page!="Загрузки"||downloadCount==0||refreshing||maintenance||closing)return;
+            if(downloadCount==0||refreshing||maintenance||closing)return;
             refreshing=true;try {await Guard(()=>RefreshQueue(generation));}finally {refreshing=false;}
         };
         StartEngine();
@@ -139,38 +139,11 @@ partial class F2W:Window {
         foreach(var file in dialog.FileNames)await Call("import","",file);
         await Navigate("Загрузки");
     }
-    void Play(Row r,bool reset=false){
-        Clear("player");playing=Key(r);
-        var player=new MediaElement {Height=Math.Max(255,ActualHeight-208),LoadedBehavior=MediaState.Manual,UnloadedBehavior=MediaState.Close};
-        video=player;var slider=new Slider {Template=(ControlTemplate)Resources["Timeline"],Minimum=0,Maximum=N(r,"duration"),Margin=new Thickness(12),IsMoveToPointEnabled=true};
-        var elapsed=Text("0:00",13,muted);var length=Text("",13,muted);
-        var tick=new DispatcherTimer {Interval=TimeSpan.FromSeconds(1)};
-        tick.Tick+=(s,e)=>{if(video!=player){tick.Stop();return;}if(!slider.IsMouseCaptureWithin)slider.Value=player.Position.TotalSeconds;
-            elapsed.Text=player.Position.ToString(@"h\:mm\:ss");};
-        slider.PreviewMouseLeftButtonUp+=(s,e)=>player.Position=TimeSpan.FromSeconds(slider.Value);
-        player.MediaFailed+=(s,e)=>notice.Text=e.ErrorException.Message;
-        player.MediaOpened+=(s,e)=>{
-            if(video!=player)return;
-            if(player.NaturalDuration.HasTimeSpan)slider.Maximum=player.NaturalDuration.TimeSpan.TotalSeconds;
-            length.Text=TimeSpan.FromSeconds(slider.Maximum).ToString(@"h\:mm\:ss");
-            var pos=N(prefs,playing);if(!reset&&pos>2&&pos<slider.Maximum-4)player.Position=TimeSpan.FromSeconds(pos);tick.Start();
-        };
-        var next=local.Where(x=>S(Saved(x),"group")==S(Saved(r),"group")&&N(Saved(x),"season")==N(Saved(r),"season")&&N(Saved(x),"episode")>N(Saved(r),"episode"))
-            .OrderBy(x=>N(Saved(x),"episode")).FirstOrDefault();
-        player.MediaEnded+=(s,e)=>{player.Stop();if(next!=null&&video==player)Play(next,true);};
-        var head=Split(Gap(Btn("‹   "+L("Назад"),()=>Navigate("Медиатека")),0,0,18),Single(S(r,"name"),16,ink,true));
-        body.Children.Add(Gap(next==null?head:Split(ActionBtn(L("Следующая")+"   ›",()=>Play(next)),head,true),0,17,0,14));
-        body.Children.Add(player);body.Children.Add(Split(elapsed,Split(length,slider,true)));
-        var controls=Across(Clickable(Gap(Icon("play",Brushes.Black),12,12,12,12),player.Play,blue,21),
-            Gap(Clickable(Gap(Icon("pause",ink),12,12,12,12),player.Pause,surface,21),10));
-        controls.HorizontalAlignment=HorizontalAlignment.Center;body.Children.Add(controls);
-        player.Source=new Uri(Path.Combine(S(r,"directory"),playing+".mp4"));player.Play();
-    }
     async Task Remove(IEnumerable<Row> items,string name){
         var files=items.ToList();
         if(!Yes(name+"\n"+L("Файлы")+" "+files.Count+" · "+Size(files.Sum(r=>N(Saved(r),"bytes")))+"\n"+L("Файлы F2W и прогресс просмотра будут удалены безвозвратно.")))return;
         await Call("remove","",json.Serialize(files.Select(r=>new {key=Key(r),revision=S(Saved(r),"revision")}).ToArray()));
-        foreach(var item in files)prefs.Remove(Key(item));Save();
+        foreach(var item in files){prefs.Remove(Key(item));prefs.Remove("seen."+Key(item));}Save();
         await Navigate("Хранилище");
     }
     void Screenshot(int language){
@@ -233,11 +206,15 @@ partial class F2W:Window {
         if(key=="Настройки")Settings(disk,all.Any(r=>S(r,"status")!="ready"&&S(r,"status")!="error"));
     }
     async Task RefreshQueue(int g){
-        var all=await Call("jobs");if(g!=generation||closing)return;
+        var all=await Call("jobs");if(g!=generation||closing||maintenance)return;
         local=all.Where(r=>S(r,"status")=="ready").ToList();
         libraryCount=local.Count;downloadCount=all.Count-local.Count;
-        var disk=(Row)(await Call("storage")).First()["storage"];if(g!=generation||closing)return;
-        diskInfo=disk;Menu();Queue(all);
+        var disk=(Row)(await Call("storage")).First()["storage"];if(g!=generation||closing||maintenance)return;
+        diskInfo=disk;Menu();
+        if(page=="Загрузки")Queue(all);
+        if(page=="Настройки"&&!all.Any(r=>S(r,"status")!="ready"&&S(r,"status")!="error")&&downloadCount==0){
+            body.Children.Clear();Settings(disk,false);
+        }
     }
     void Queue(List<Row> all){
         body.Children.Clear();

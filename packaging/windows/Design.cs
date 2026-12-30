@@ -19,6 +19,9 @@ partial class F2W {
         return new LinearGradientBrush((Color)ColorConverter.ConvertFromString(a),(Color)ColorConverter.ConvertFromString(b),angle);
     }
     static readonly Dictionary<string,string> paths=new Dictionary<string,string>{
+        {"volume","M2,9 H6 L12,4 V20 L6,15 H2 Z M16,8 Q20,12 16,16 M19,5 Q26,12 19,19"},
+        {"mute","M2,9 H6 L12,4 V20 L6,15 H2 Z M16,9 L22,15 M16,15 L22,9"},
+        {"full","M3,9 V3 H9 M15,3 H21 V9 M21,15 V21 H15 M9,21 H3 V15"},
         {"Главная","M2,11 L12,2 22,11 M5,9 V21 H10 V15 H14 V21 H19 V9"},
         {"Поиск","M17,10 A7,7 0 1 1 3,10 A7,7 0 1 1 17,10 M15,15 L22,22"},
         {"Медиатека","M3,9 H21 V21 H3 Z M5,6 H19 M7,3 H17"},
@@ -173,7 +176,6 @@ partial class F2W {
         scroll.Content=Gap(body,30,0,30,36);shell.Children.Add(scroll);Content=shell;
         PreviewKeyDown+=async (s,e)=>{
             if(maintenance)return;
-            if(e.Key==System.Windows.Input.Key.Escape&&video!=null)await Guard(()=>Navigate("Медиатека"));
             if(Keyboard.Modifiers!=ModifierKeys.Control)return;
             if(e.Key==System.Windows.Input.Key.F){if(video!=null)await Guard(()=>Navigate("Поиск"));query.Focus();query.SelectAll();e.Handled=true;}
             if(e.Key==System.Windows.Input.Key.O){e.Handled=true;await Guard(Import);}

@@ -8,7 +8,7 @@ import { randomUUID } from 'node:crypto'
 import { stat } from 'node:fs/promises'
 import { search,episodes,guide,files,matchEpisode } from './lib/search.js'
 import { moreProviders,episodes365,goStudios,voices365,rtFiles,rutube } from './lib/providers.js'
-import { init,maintain,library,syncLibrary,savedIndex,deleteVideos,jobs,enqueue,cancel,storage,changeLimit,resumeQueue,saveArt } from './lib/library.js'
+import { audioCopy,releaseAudio,init,maintain,library,syncLibrary,savedIndex,deleteVideos,jobs,enqueue,cancel,storage,changeLimit,resumeQueue,saveArt } from './lib/library.js'
 
 import {createCatalog,pairFile} from './lib/catalog.js'
 import {resolveName,norm} from './lib/names.js'
@@ -48,6 +48,8 @@ async function lookup(q,spec) {
 
 async function route({op,id,arg}) {
   switch(op) {
+    case 'audioCopy':return [{name:await audioCopy(id,Number(arg))}]
+    case 'releaseAudio':await releaseAudio();return []
     case 'network':configureNetwork(arg==='auto');return []
     case 'poster': {
       const url=new URL(arg)
@@ -151,4 +153,4 @@ lines.on('line',async line=>{
     console.log(JSON.stringify({seq:msg.seq,result},(k,v)=>k==='year' && v!=null ? String(v) : v))
   } catch(e) { console.log(JSON.stringify({seq:msg?.seq,error:e.message})) }
 })
-lines.on('close',()=>{for(const key of jobs.keys()) cancel(key)})
+lines.on('close',()=>{for(const key of jobs.keys())cancel(key);void releaseAudio().catch(console.error)})
