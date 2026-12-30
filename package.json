@@ -13,5 +13,11 @@
     "test": "node --test",
     "signatures": "mkdir -p .data/db && freshclam --config-file=freshclam.conf --datadir=\"$PWD/.data/db\"",
     "desktop": "zsh native/build.sh"
+  },
+  "dependencies": {
+    "undici": "8.14.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
   }
 }

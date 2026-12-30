@@ -9,7 +9,6 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Input;
 using Row=System.Collections.Generic.Dictionary<string,object>;
-using System.Net.Http;
 using System.Windows.Media.Imaging;
 using System.Security.Cryptography;
 partial class F2W {
@@ -34,8 +33,6 @@ partial class F2W {
         foreach(var p in picks)if(S(r,"name").StartsWith(p[0]))return p[2];
         return "";
     }
-    static readonly HttpClient artClient=new HttpClient(new HttpClientHandler{AllowAutoRedirect=false,UseCookies=false}){
-        MaxResponseContentBufferSize=8000000,Timeout=TimeSpan.FromSeconds(10)};
     readonly System.Threading.SemaphoreSlim slots=new System.Threading.SemaphoreSlim(4);
     async Task LoadArt(Border frame,string source,int width,int g){
         Uri url;
@@ -48,7 +45,7 @@ partial class F2W {
             using(var sha=SHA256.Create())key=BitConverter.ToString(sha.ComputeHash(System.Text.Encoding.UTF8.GetBytes(source))).Replace("-","").ToLowerInvariant();
             string path=Path.Combine(home,".data","art",key);
             bool cached=File.Exists(path);
-            byte[] data=cached?await Task.Run(()=>File.ReadAllBytes(path)):await artClient.GetByteArrayAsync(url);
+            byte[] data=cached?await Task.Run(()=>File.ReadAllBytes(path)):Convert.FromBase64String(S((await Call("poster","",source)).First(),"name"));
             if(closing||generation!=g||data.Length>8000000)return;
             var image=await Task.Run(()=>{
                 using(var stream=new MemoryStream(data)){

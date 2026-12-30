@@ -1,3 +1,5 @@
+import {configureNetwork,routedFetch} from './lib/network.js'
+import {bytes} from './lib/net.js'
 import {playbackIndex} from './lib/playback.js'
 import { createInterface } from 'node:readline'
 import { basename, extname,resolve } from 'node:path'
@@ -46,6 +48,15 @@ async function lookup(q,spec) {
 
 async function route({op,id,arg}) {
   switch(op) {
+    case 'network':configureNetwork(arg==='auto');return []
+    case 'poster': {
+      const url=new URL(arg)
+      if(!['static.tvmaze.com','anilibria.top','smotret-anime.online'].includes(url.hostname)||
+        url.protocol!=='https:'||url.port||url.username||url.password)throw Error('Invalid poster')
+      const r=await routedFetch(url,{redirect:'error',signal:AbortSignal.timeout(14000)})
+      if(!r.ok){await r.body?.cancel();throw Error('Poster unavailable')}
+      return [{name:(await bytes(r,8000000)).toString('base64'),provider:'',action:'poster'}]
+    }
     case 'move':
     case 'prepare': {
       const warning=await maintain(op,arg)

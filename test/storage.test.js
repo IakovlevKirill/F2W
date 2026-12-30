@@ -1,3 +1,4 @@
+import {transport} from "../lib/agents.js"
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {mkdtemp, mkdir, writeFile, rm, symlink, readFile, readdir} from 'node:fs/promises'
@@ -83,7 +84,7 @@ test('Для пары потоков превышение останавлива
   const store=await open(t)
   const manifest='#EXTM3U\n#EXT-X-MAP:URI="init.m4s"\n#EXTINF:8,\n1.m4s\n#EXT-X-ENDLIST'
   const url='https://demo.ya-low1.site/'
-  t.mock.method(globalThis,'fetch',async value=>new Response(String(value).endsWith('m3u8')?manifest:
+  t.mock.method(transport,'fetch',async value=>new Response(String(value).endsWith('m3u8')?manifest:
     Buffer.from('0000'+(String(value).endsWith('init.m4s')?'ftyp':'moof'))))
   await assert.rejects(fetchPair({video:url+'a.m3u8',audio:url+'b.m3u8',duration:8},store.root,()=>{},undefined,
     n=>{if(n>10)throw quotaError()}),{code:'EQUOTA'})

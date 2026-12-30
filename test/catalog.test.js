@@ -1,3 +1,4 @@
+import {transport} from "../lib/agents.js"
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {resolveName,splitTitle} from '../lib/names.js'
@@ -105,7 +106,7 @@ test('У разных студий нет общего варианта даже
   assert.equal(options.length,2)
 })
 test('Wikidata связывает локализованное название с оригиналом из поиска',async t=>{
-  t.mock.method(globalThis,'fetch',async url=>url.searchParams.get('action')==='wbsearchentities'
+  t.mock.method(transport,'fetch',async url=>url.searchParams.get('action')==='wbsearchentities'
     ?Response.json({search:[{id:'Q111',description:'comedy television series',label:'Sample Show',match:{text:'Le feuilleton'}}]})
     :Response.json({entities:{Q111:{labels:{ru:{value:'Сериал'},fr:{value:'Le feuilleton'}}}}}))
   const result=await resolveName('Le feuilleton','fr')
@@ -114,7 +115,7 @@ test('Wikidata связывает локализованное название 
   assert.ok(result.aliases.includes('Sample Show'))
 })
 test('Поиск работает при отказе словаря',async t=>{
-  t.mock.method(globalThis,'fetch',async()=>{throw Error('offline')})
+  t.mock.method(transport,'fetch',async()=>{throw Error('offline')})
   const result=await resolveName('Незнакомый тайтл')
   assert.deepEqual(result.aliases,['Незнакомый тайтл'])
 })

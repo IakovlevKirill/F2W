@@ -1,3 +1,4 @@
+import {transport} from "../lib/agents.js"
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtemp, rm, readFile } from 'node:fs/promises'
@@ -64,7 +65,7 @@ test('Архив не выдаёт повреждённый или подмен�
   body.write('ftyp',4)
   const f={kind:'mp4',size:1500,url:'https://archive.org/download/id/sample.mp4',
     sha1:createHash('sha1').update(body).digest('hex')}
-  t.mock.method(globalThis,'fetch',async()=>new Response(body,{status:206,headers:{
+  t.mock.method(transport,'fetch',async()=>new Response(body,{status:206,headers:{
     'content-range':'bytes 0-1499/1500','content-type':'video/mp4'
   }}))
   await download(f,dir+'/good',()=>{})
@@ -75,7 +76,7 @@ test('Архив не выдаёт повреждённый или подмен�
   await assert.rejects(download(f,dir+'/html',()=>{}),/MP4/)
 })
 test('Отказ каталога не скрывает остальные результаты',async t=>{
-  t.mock.method(globalThis,'fetch',async url=>{
+  t.mock.method(transport,'fetch',async url=>{
     if (url.hostname==='api.tvmaze.com') return Response.json([{show:{id:169,name:'Breaking Bad'}}])
     if (url.hostname==='anilibria.top') return new Response('',{status:503})
     assert.match(url.searchParams.get('q'),/breaking bad/)
@@ -145,7 +146,7 @@ import {streams} from '../lib/boom.js'
 test('Другая студия или номер эпизода останавливают загрузку до обращения за видео',async t=>{
   const player={address:'https://aniboom.one/embed/test',root:'https://animego.me/anime/test-123',name:'Студия А'}
   let calls=0
-  t.mock.method(globalThis,'fetch',async () => {
+  t.mock.method(transport,'fetch',async () => {
     calls++
     const episodePicker=calls===1 ? {episode:4,translationTitle:'Студия А'} : {episode:3,translationTitle:'Студия Б'}
     return new Response('<div data-parameters="'+JSON.stringify({episodePicker}).replaceAll('"','&quot;')+'">')

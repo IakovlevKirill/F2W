@@ -49,23 +49,62 @@ partial class F2W:Window {
         catch(Exception e){notice.Text=L(e.GetBaseException().Message);}
     }
     bool Yes(string message){return MessageBox.Show(this,message,"F2W",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)==MessageBoxResult.Yes;}
+    string NetworkMode {get{return S(prefs,"proxyOnly")=="1"?"system":"auto";}}
+    // Use the current user's Internet Options, including exclusions and PAC.
+    static int ProxyFor(string origin){
+        try {
+            var url=new Uri(origin);
+            if(url.Scheme!="https")return 1;
+            var address=System.Net.WebRequest.GetSystemWebProxy().GetProxy(url);
+            if(address==null||address==url)return 0;
+            if(address.UserInfo!="")return 1;
+            var data=Encoding.UTF8.GetBytes(address.AbsoluteUri);
+            using(var output=Console.OpenStandardOutput())output.Write(data,0,data.Length);
+            return 0;
+        }catch{return 1;}
+    }
     void StartEngine(){
         Directory.CreateDirectory(home);
-        worker=Process.Start(new ProcessStartInfo(Path.Combine(app,"node.exe"),"\""+Path.Combine(app,"engine","desktop.js")+"\""){
-            WorkingDirectory=home,UseShellExecute=false,CreateNoWindow=true,RedirectStandardInput=true,RedirectStandardOutput=true,StandardOutputEncoding=new UTF8Encoding(false)});
+        var launch=new ProcessStartInfo(Path.Combine(app,"node.exe"),"\""+Path.Combine(app,"engine","desktop.js")+"\""){
+            WorkingDirectory=home,UseShellExecute=false,CreateNoWindow=true,RedirectStandardInput=true,RedirectStandardOutput=true,StandardOutputEncoding=new UTF8Encoding(false)};
+        launch.EnvironmentVariables["F2W_NETWORK"]=NetworkMode;
+        worker=Process.Start(launch);
     }
+    readonly Dictionary<int,TaskCompletionSource<List<Row>>> pending=new Dictionary<int,TaskCompletionSource<List<Row>>>();
+    bool stopped;
+    async void ReadReplies(){
+        try{
+            while(true){
+                var line=await worker.StandardOutput.ReadLineAsync();
+                if(line==null)break;
+                var reply=json.DeserializeObject(line) as Row;
+                int id=(int)N(reply,"seq");
+                TaskCompletionSource<List<Row>> result;
+                if(!pending.TryGetValue(id,out result))continue;
+                if(reply.ContainsKey("error"))result.TrySetException(new Exception(S(reply,"error")));
+                else result.TrySetResult(Rows(reply["result"]));
+            }
+        }catch(Exception e){Log(e.Message);}
+        finally{
+            stopped=true;
+            foreach(var reply in pending.Values.ToArray())reply.TrySetException(new IOException("F2W engine stopped"));
+        }
+    }
+    // Serialize writes only. A slow poster should never block navigation or cancellation.
     async Task<List<Row>> Call(string op,string id="",string arg=""){
-        await bridge.WaitAsync();
-        try {
-            var bytes=Encoding.UTF8.GetBytes(json.Serialize(new {op,id,arg,seq=++seq})+"\n");
-            await worker.StandardInput.BaseStream.WriteAsync(bytes,0,bytes.Length);
-            await worker.StandardInput.BaseStream.FlushAsync();
-            Log("Request "+op);var line=await worker.StandardOutput.ReadLineAsync();Log("Reply "+op);
-            if(line==null)throw new IOException("F2W engine stopped. Check the library drive.");
-            var reply=json.DeserializeObject(line) as Row;
-            if(reply.ContainsKey("error"))throw new Exception(S(reply,"error"));
-            return Rows(reply["result"]);
-        } finally {bridge.Release();}
+        if(stopped)throw new IOException("F2W engine stopped");
+        int token=++seq;
+        var response=new TaskCompletionSource<List<Row>>();
+        pending[token]=response;
+        try{
+            await bridge.WaitAsync();
+            try{
+                var bytes=Encoding.UTF8.GetBytes(json.Serialize(new {op,id,arg,seq=token})+"\n");
+                await worker.StandardInput.BaseStream.WriteAsync(bytes,0,bytes.Length);
+                await worker.StandardInput.BaseStream.FlushAsync();
+            }finally{bridge.Release();}
+            return await response.Task;
+        }finally{pending.Remove(token);}
     }
     void StopVideo(){
         if(video==null)return;
@@ -92,6 +131,7 @@ partial class F2W:Window {
             refreshing=true;try {await Guard(()=>RefreshQueue(generation));}finally {refreshing=false;}
         };
         StartEngine();
+        Loaded+=(s,e)=>ReadReplies();
     }
     async Task Import(){
         var dialog=new Microsoft.Win32.OpenFileDialog {Multiselect=true,Filter="Video|*.mp4;*.mov;*.m4v;*.mkv"};
@@ -237,6 +277,14 @@ partial class F2W:Window {
         }
         Block("Язык","Настройки",Box(languages,10,3,card));
         UpdateSettings();
+        var network=new CheckBox {Template=(ControlTemplate)Resources["Switch"],Cursor=System.Windows.Input.Cursors.Hand,
+            FontSize=14,Content=L("Повторять запросы без прокси при сбое"),Foreground=ink,IsChecked=NetworkMode=="auto"};
+        network.Click+=async (sender,args)=>await Guard(async ()=>{
+            var next=network.IsChecked==true?"auto":"system";
+            try{await Call("network","",next);prefs["proxyOnly"]=next=="system"?"1":"0";Save();}
+            finally{network.IsChecked=NetworkMode=="auto";}
+        });
+        Block("Сеть","go",network,Text(L("Сначала используется системный прокси. При прямом подключении сайт может увидеть ваш IP."),13,muted));
         if(busy)body.Children.Add(Text(L("Сначала завершите или отмените загрузки")));
         var move=Btn(L("Перенести…"),async ()=>{
             using(var folder=new Forms.FolderBrowserDialog()){
@@ -259,6 +307,7 @@ partial class F2W:Window {
         Block("F2W   "+current,"bin",Text(L("Приложение, его видео и настройки будут удалены безвозвратно. Исходники импорта сохранятся."),14,muted),remove);
     }
     [STAThread] public static int Main(string[] args){
+        if(args.Length==2&&args[0]=="--system-proxy")return ProxyFor(args[1]);
         smoke=args.Contains("--smoke");Log("Startup");
         bool primary;
         using(var mutex=new Mutex(true,"F2WDesktop",out primary)){

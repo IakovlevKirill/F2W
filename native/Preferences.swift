@@ -76,6 +76,10 @@ struct PreferencesPanel:View {
                 }
                 if !m.updateStatus.isEmpty {Text(L(m.updateStatus)).foregroundStyle(secondaryInk)}
             }
+            block("Сеть","network") {
+                Toggle(L("Повторять запросы без прокси при сбое"),isOn:$m.allowDirect).toggleStyle(.switch)
+                Text(L("Сначала используется системный прокси. При прямом подключении сайт может увидеть ваш IP.")).foregroundStyle(secondaryInk)
+            }
             block("Папка с видео","folder"){
                 Text(folder).foregroundStyle(secondaryInk).textSelection(.enabled).fixedSize(horizontal:false,vertical:true)
                 HStack{

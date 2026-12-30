@@ -12,6 +12,10 @@ Copy-Item "$node\node.exe" $out
 Copy-Item "$node\LICENSE" "$out\NODE-LICENSE.txt"
 Copy-Item LICENSE "$out\LICENSE.txt"
 Copy-Item lib,package.json,desktop.js,maintenance.js,freshclam.conf -Destination "$out\engine" -Recurse -Force
+npm ci --ignore-scripts
+if ($LASTEXITCODE) {throw 'Network dependencies failed'}
+& "$node\node.exe" packaging/bundle.mjs "$out\engine"
+if ($LASTEXITCODE) {throw 'Transport bundle failed'}
 Get-Content native\Language.swift -Encoding utf8 | Where-Object { ($_ -split '\|').Count -eq 5 } | Set-Content "$out\locale.txt" -Encoding UTF8
 $fw = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
 & "$fw\csc.exe" /nologo /target:winexe /platform:x64 /codepage:65001 /optimize+ /win32icon:packaging\windows\F2W.ico /out:"$out\F2W.exe" /r:"$fw\WPF\PresentationCore.dll" /r:"$fw\WPF\PresentationFramework.dll" /r:"$fw\WPF\WindowsBase.dll" /r:System.Xaml.dll /r:System.Web.Extensions.dll /r:System.Windows.Forms.dll /r:System.Net.Http.dll /resource:packaging\windows\Theme.xaml,Theme.xaml packaging\windows\Design.cs packaging\windows\Library.cs packaging\windows\Catalog.cs packaging\windows\App.cs packaging\windows\Updates.cs

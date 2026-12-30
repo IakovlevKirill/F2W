@@ -21,6 +21,13 @@ struct Page {
     @Published var automaticUpdates = !UserDefaults.standard.bool(forKey:"hideUpdatePrompts") {
         didSet {UserDefaults.standard.set(!automaticUpdates,forKey:"hideUpdatePrompts")}
     }
+    @Published var allowDirect = !UserDefaults.standard.bool(forKey:"systemProxyOnly") {
+        didSet {
+            UserDefaults.standard.set(!allowDirect,forKey:"systemProxyOnly")
+            let mode=allowDirect ? "auto":"system"
+            Task {do{_=try await engine.call("network","",mode)}catch{notice=error.localizedDescription}}
+        }
+    }
     @Published var checkingUpdate=false
     @Published var updateStatus=""
     var lastRead=Date.distantPast

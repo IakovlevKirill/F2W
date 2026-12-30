@@ -14,7 +14,7 @@ struct AppUpdate:Decodable {
         process.arguments=args
         process.standardOutput=output
         process.standardInput=FileHandle.nullDevice
-        process.environment=["HOME":NSHomeDirectory(),"PATH":"/usr/bin:/bin:/usr/sbin:/sbin","TMPDIR":NSTemporaryDirectory()]
+        process.environment=["F2W_NETWORK":UserDefaults.standard.bool(forKey:"systemProxyOnly") ? "system":"auto","HOME":NSHomeDirectory(),"PATH":"/usr/bin:/bin:/usr/sbin:/sbin","TMPDIR":NSTemporaryDirectory()]
         try process.run()
         let bytes=output.fileHandleForReading.readDataToEndOfFile()
         process.waitUntilExit()

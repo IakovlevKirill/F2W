@@ -16,6 +16,8 @@ if exist "F2W Data" (
 )
 del /Q "F2WUpdater.exe" "F2W.exe" "node.exe" "locale.txt" "LICENSE.txt" "NODE-LICENSE.txt"
 del /Q "engine\desktop.js" "engine\package.json" "engine\maintenance.js" "engine\freshclam.conf"
+del /Q "engine\lib\agents.js"
+del /Q "engine\lib\network.js"
 del /Q "engine\lib\boom.js"
 del /Q "engine\lib\catalog.js"
 del /Q "engine\lib\download.js"

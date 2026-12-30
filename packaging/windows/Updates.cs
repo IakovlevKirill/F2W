@@ -27,6 +27,7 @@ partial class F2W {
         if(pending!=null)args+=" "+S(pending,"version")+" "+S(pending,"digest");
         var info=new ProcessStartInfo(Path.Combine(app,"node.exe"),args){
             UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true,StandardOutputEncoding=new UTF8Encoding(false),WorkingDirectory=home};
+        info.EnvironmentVariables["F2W_NETWORK"]=NetworkMode;
         using(var task=Process.Start(info)){
             var line=await task.StandardOutput.ReadToEndAsync();
             await Task.Run(()=>task.WaitForExit());

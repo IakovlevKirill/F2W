@@ -23,14 +23,19 @@ if [[ "${UNIVERSAL:-0}" == 1 ]]; then
 else
   cp "$(command -v node)" "$dest/MacOS/node"
 fi
+[[ -e node_modules/esbuild/package.json ]] || npm ci --ignore-scripts
+proxies=()
 bins=()
 for arch in "${archs[@]}"; do
+  clang -fobjc-arc -arch "$arch" -mmacosx-version-min=14.0 -framework Foundation -framework CFNetwork packaging/macos/Proxy.m -o ".local/proxy-$arch"
+  proxies+=(".local/proxy-$arch")
   swiftc -O -parse-as-library -target "$arch-apple-macos14.0" -module-cache-path "$CLANG_MODULE_CACHE_PATH" native/*.swift -o ".local/F2W-$arch"
   bins+=(".local/F2W-$arch")
 done
+lipo -create "${proxies[@]}" -output "$dest/MacOS/F2WProxy"
 lipo -create "${bins[@]}" -output "$dest/MacOS/ReelScout"
 # Inspect both slices without launching Intel binaries through Rosetta.
-for binary in ReelScout node; do
+for binary in ReelScout node F2WProxy; do
   lipo "$dest/MacOS/$binary" -verify_arch "${archs[@]}"
 done
 cp native/Info.plist "$dest/"
@@ -38,6 +43,7 @@ cat native/Brand.swift native/Icon.tool > .local/draw.swift
 swift -module-cache-path "$CLANG_MODULE_CACHE_PATH" .local/draw.swift "$PWD/.local/Reel.iconset"
 iconutil -c icns .local/Reel.iconset -o "$dest/Resources/F2W.icns"
 cp -R lib package.json desktop.js maintenance.js freshclam.conf media.sb "$dest/Resources/engine/"
+node packaging/bundle.mjs "$dest/Resources/engine"
 cp LICENSE packaging/macos/{Setup,Uninstall}.command "$dest/Resources/"
 codesign --force --deep --sign - "$app"
 codesign --verify --deep --strict "$app"

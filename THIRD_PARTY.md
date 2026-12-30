@@ -28,3 +28,9 @@ The F2W license covers the project’s own code. The Node.js runtime and its not
 F2W is independent of these services. The release includes no films, series or user library. Screenshots in the documentation show fictional titles.
 
 F2W не связан с перечисленными площадками. Изображения и видео принадлежат их правообладателям. В релизе нет фильмов, сериалов и пользовательской медиатеки. На снимках интерфейса в документации показаны вымышленные названия.
+
+## Network client · Сетевой клиент
+
+F2W bundles [Undici](https://github.com/nodejs/undici) 8.14.1 in the desktop engine. Its MIT notice is included in `lib/agents.js` in the packaged engine. The build uses [esbuild](https://esbuild.github.io/) 0.28.2.
+
+В настольном приложении используется Undici 8.14.1. Текст лицензии MIT включён в файл `lib/agents.js` в сборке. esbuild нужен только при сборке.

@@ -42,7 +42,6 @@ func cover(_ e:Entry)->String? {
     return picks.first(where:{e.name.hasPrefix($0.title)})?.image
 }
 
-private let posterSession=URLSession(configuration:.ephemeral)
 struct Art: View {
     @EnvironmentObject var model:Model
     let source:String?
@@ -63,8 +62,8 @@ struct Art: View {
             let key=SHA256.hash(data:Data(source.utf8)).map{String(format:"%02x",$0)}.joined()
             let file=folder.appendingPathComponent(key)
             if let cached=NSImage(contentsOf:file) {image=cached;return}
-            guard let (bytes,response)=try? await posterSession.data(from:url),
-                  (response as? HTTPURLResponse)?.statusCode==200,bytes.count<8_000_000,
+            guard let data=try? await model.engine.call("poster","",source).first?.name,
+                  let bytes=Data(base64Encoded:data),bytes.count<8_000_000,
                   let pic=NSImage(data:bytes), !Task.isCancelled else {return}
             image=pic
             _=try? await model.engine.call("art",key,bytes.base64EncodedString())

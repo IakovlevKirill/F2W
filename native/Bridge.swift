@@ -110,7 +110,7 @@ struct Failure: LocalizedError {
         worker.arguments=[bundle.resourceURL!.appendingPathComponent("engine/desktop.js").path]
         worker.standardInput=input
         worker.standardOutput=output
-        worker.environment=["HOME":NSHomeDirectory(),"PATH":"/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"]
+        worker.environment=["F2W_NETWORK":UserDefaults.standard.bool(forKey:"systemProxyOnly") ? "system":"auto","HOME":NSHomeDirectory(),"PATH":"/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"]
         output.fileHandleForReading.readabilityHandler = { [weak self] handle in
             let bytes=handle.availableData
             if bytes.isEmpty { handle.readabilityHandler=nil }

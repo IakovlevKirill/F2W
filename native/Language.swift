@@ -3,6 +3,9 @@ import Foundation
 let languages=[("ru","Русский"),("en","English"),("fr","Français"),("de","Deutsch"),("zh","简体中文")]
 private let words:[String:[String]] = {
     let rows="""
+Сеть|Network|Réseau|Netzwerk|网络
+Повторять запросы без прокси при сбое|Retry without proxy on failure|Réessayer sans proxy en cas d’échec|Bei Fehler ohne Proxy erneut versuchen|代理失败时直接重试
+Сначала используется системный прокси. При прямом подключении сайт может увидеть ваш IP.|The system proxy is used first. A direct connection can reveal your IP to the site.|Le proxy système est utilisé en premier. Une connexion directe peut révéler votre IP au site.|Zuerst wird der Systemproxy verwendet. Bei direkter Verbindung sieht die Website ggf. deine IP.|优先使用系统代理。直接连接时网站可能看到你的 IP。
 Продолжить просмотр|Continue watching|Reprendre la lecture|Weiterschauen|继续观看
 Воспроизведение|Playback|Lecture|Wiedergabe|播放
 Автопереход к следующей серии|Autoplay next episode|Lire automatiquement l’épisode suivant|Nächste Folge automatisch abspielen|自动播放下一集
