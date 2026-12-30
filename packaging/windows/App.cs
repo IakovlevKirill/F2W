@@ -15,6 +15,8 @@ using Row=System.Collections.Generic.Dictionary<string,object>;
 using Forms=System.Windows.Forms;
 
 class F2W:Window {
+    static bool smoke;
+    static void Log(string message){if(smoke)File.AppendAllText(Path.Combine(Path.GetTempPath(),"f2w-smoke.log"),message+Environment.NewLine);}
     static readonly string app=AppDomain.CurrentDomain.BaseDirectory;
     static readonly string home=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"F2W");
     static readonly string pref=Path.Combine(home,"preferences.json");
@@ -71,7 +73,7 @@ class F2W:Window {
         try {
             var bytes=Encoding.UTF8.GetBytes(json.Serialize(new {op,id,arg,seq=++seq})+"\n");
             await worker.StandardInput.BaseStream.WriteAsync(bytes,0,bytes.Length);
-            var line=await worker.StandardOutput.ReadLineAsync();
+            Log("Request "+op);var line=await worker.StandardOutput.ReadLineAsync();Log("Reply "+op);
             if(line==null)throw new IOException("F2W engine stopped. Check the library drive.");
             var reply=json.DeserializeObject(line) as Row;
             if(reply.ContainsKey("error"))throw new Exception(S(reply,"error"));
@@ -255,21 +257,24 @@ class F2W:Window {
         Line(L("Приложение, его видео и настройки будут удалены безвозвратно. Исходники импорта сохранятся."),remove);
     }
     [STAThread] public static int Main(string[] args){
-        bool smoke=args.Contains("--smoke");
+        smoke=args.Contains("--smoke");Log("Startup");
         bool primary;
         using(var mutex=new Mutex(true,"F2WDesktop",out primary)){
             if(!primary)return 2;
             try {
-                var application=new Application();var w=new F2W();
+                var application=new Application();var w=new F2W();Log("Window");
                 w.Loaded+=async (s,e)=>{
                     try {
                         await w.Navigate("Медиатека");
-                        if(smoke){foreach(var page in new[]{"Настройки","Хранилище","Загрузки"})await w.Navigate(page);w.Close();}
-                        else w.timer.Start();
-                    }catch(Exception err){if(smoke){Console.Error.WriteLine(err);Environment.Exit(3);}w.notice.Text=err.Message;}
+                        if(smoke){foreach(var page in new[]{"Настройки","Хранилище","Загрузки"})await w.Navigate(page);Log("OK");w.Close();}
+                        else {
+                            if(!File.Exists(pref))await w.Navigate("Настройки");
+                            w.timer.Start();
+                        }
+                    }catch(Exception err){if(smoke){Log(err.ToString());Environment.Exit(3);}w.notice.Text=err.Message;}
                 };
                 return application.Run(w);
-            }catch(Exception err){if(!smoke)MessageBox.Show(err.Message,"F2W");else Console.Error.WriteLine(err);return 1;}
+            }catch(Exception err){if(!smoke)MessageBox.Show(err.Message,"F2W");else Log(err.ToString());return 1;}
         }
     }
 }
