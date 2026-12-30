@@ -1,99 +1,91 @@
+<img src="docs/icon.png" width="82" align="right" alt="F2W">
+
 # F2W · Free to Watch
 
-Сделал себе плеер перед перелётом. Хотел вечером найти сериал, выбрать озвучку и скачать сезон, а в самолёте открыть ноутбук и продолжить с нужной серии. Получилась небольшая утилита с поиском, проверкой файлов и локальной медиатекой. Сам пользуюсь на Mac. Если пригодится и вам — кайфуйте.
+**[Download](https://github.com/IakovlevKirill/F2W/releases/latest) · [Инструкция на русском](README.ru.md) · [Report a problem](https://github.com/IakovlevKirill/F2W/issues)**
 
-**[Скачать F2W](https://github.com/IakovlevKirill/F2W/releases/latest)** · [Сообщить о проблеме](https://github.com/IakovlevKirill/F2W/issues) · [MIT](LICENSE)
+I built this before a flight. I wanted to pick a season and a dub at home, open my laptop on the plane and keep watching where I left off. F2W is a small desktop video finder, download checker and offline player. I use it on my Mac and put it here for friends. Enjoy!
 
-| Система | Установщик | Интерфейс |
+## Download 0.6.0
+
+| System | File | How to run |
 | --- | --- | --- |
-| macOS 14+ на Apple Silicon или Intel x86‑64 | [F2W-macOS-Universal.dmg](https://github.com/IakovlevKirill/F2W/releases/latest/download/F2W-macOS-Universal.dmg) | SwiftUI и AVKit |
-| Windows 10 1809+ или Windows 11, x64 | [F2W-Windows-x64.exe](https://github.com/IakovlevKirill/F2W/releases/latest/download/F2W-Windows-x64.exe) | WPF и системный медиаплеер |
+| Windows 10/11 x64 | [Setup EXE](https://github.com/IakovlevKirill/F2W/releases/download/v0.6.0/F2W-0.6.0-Windows-x64-Setup.exe) | Pick an installer language and follow the wizard |
+| Windows 10/11 x64 | [Portable ZIP](https://github.com/IakovlevKirill/F2W/releases/download/v0.6.0/F2W-0.6.0-Windows-x64.zip) | Extract the whole folder to a writable location and open `F2W.exe` |
+| macOS 14+ · Apple Silicon and Intel | [Universal DMG](https://github.com/IakovlevKirill/F2W/releases/download/v0.6.0/F2W-0.6.0-macOS-Universal.dmg) | Open the image and double-click `Install.command` |
 
-Это первый открытый выпуск. Версия для Windows пока экспериментальная. На обеих системах работают общий движок поиска, очередь, проверка и учёт занятого места. У Windows свой интерфейс, без карусели постеров и ручного выбора дорожки во время просмотра. Нужны системные компоненты мультимедиа и .NET Framework 4.8. Сборок для 32-битных компьютеров и старых выпусков macOS пока нет.
+[SHA-256 checksums](https://github.com/IakovlevKirill/F2W/releases/download/v0.6.0/SHA256SUMS.txt) · [Release notes](RELEASE.md) · [Third-party tools](THIRD_PARTY.md) · [MIT](LICENSE)
 
-## Установка
+Allow an internet connection for initial tool setup and new downloads. **Saved videos play offline.** The app includes Node.js. Video tools and antivirus definitions are installed separately. No browser, account or local web server is required.
 
-Для запуска плеера достаточно установщика. Node.js уже в комплекте. Сборка Mac имеет локальную подпись без нотариального заверения Apple, у Windows нет сертификата издателя. Система может показать предупреждение. Сверьте SHA-256 файла с [SHA256SUMS.txt](https://github.com/IakovlevKirill/F2W/releases/latest/download/SHA256SUMS.txt). Если не уверены в происхождении файла, остановитесь. [Как macOS проверяет приложения](https://support.apple.com/en-us/102445).
+## Storage
 
-### Mac
+| Windows | macOS |
+| --- | --- |
+| [![Windows library and episode sizes](docs/windows-en.png)](docs/windows-en.png) | [![Mac library and quota](docs/macOS-en.png)](docs/macOS-en.png) |
 
-1. Откройте DMG. Дважды нажмите **Install.command**. В окне Терминала нажмите **y**, затем Return. Приложение установится в папку **Программы** текущего пользователя. При обновлении сначала закройте запущенную копию.
-2. Установщик отдельно спросит, установить ли через [Homebrew](https://brew.sh/) FFmpeg и ClamAV и загрузить антивирусные базы. Ответьте **y**, чтобы подготовить загрузки. Установка сторонних программ может занять несколько минут. Если Homebrew отсутствует, установите его по инструкции на его сайте и нажмите **Настройки → Установить инструменты** в F2W. Для Homebrew могут потребоваться Command Line Tools.
-3. После запуска извлеките образ. Открывайте установленный F2W. Для обновления баз используйте **Настройки → Обновить базы**.
+The two screenshots show the same fictional library. Click either to enlarge it.
 
-Возможность установки зависимостей зависит от поддержки вашей версии macOS и процессора в Homebrew. На старых Intel Mac и macOS 14 пакеты могут потребовать сборки из исходников. Даже если они не установились, поиск и просмотр уже готовых видео остаются доступны.
+## Get ready for a flight
 
-### Windows
+1. **Set up file checks.** On Windows, open **Settings → Set up validation** and confirm the download of FFmpeg, ClamAV and virus definitions. On Mac, accept the optional tools step during installation or use **Settings → Install tools**. See the platform notes below.
+2. **Choose a language.** Settings supports English, Russian, French, German and Simplified Chinese. Try a title in the original language if a translation brings up the wrong show. Some catalogue and error text stays in the source language.
+3. **Search for a title** and open its seasons. Pick a voice and resolution. Download an episode or all missing episodes in that version. F2W tries matching sources automatically. A catalogue listing alone does not guarantee a downloadable copy.
+4. **Watch Downloads** until processing finishes. Closing F2W discards the pending queue. Open the saved file in **Library** and test a few seconds with Wi-Fi off before packing.
+5. For a file already on your computer, use **Import video**. F2W accepts MOV, MP4, M4V and MKV up to 1 GiB. It keeps the original in place and stores a checked copy.
 
-1. Запустите **F2W-Windows-x64.exe**. Мастер устанавливает F2W для текущего пользователя и добавляет ярлыки в меню «Пуск». Установка в системную папку не нужна.
-2. При первом запуске откройте **Настройки → Настроить проверку**. Подтвердите загрузку FFmpeg, ClamAV и баз. Архивы скачиваются из релизов [GyanD](https://github.com/GyanD/codexffmpeg/releases) и [Cisco Talos](https://github.com/Cisco-Talos/clamav/releases). Перед распаковкой F2W сверяет их SHA-256. Для распаковки используется системный Windows PowerShell.
-3. Дождитесь сообщения **Готово**. Та же кнопка обновляет антивирусные базы. При ошибке проверьте доступ к GitHub и серверам ClamAV, затем повторите настройку. Плеер использует поддержку H.264 и AAC в Windows.
+On Mac, **⌘F** focuses search, **⌘O** opens the importer and **Esc** returns from playback. If a file has multiple audio tracks, select one in the player. The experimental Windows client uses WPF and system media codecs. It currently has a simpler library without the Mac poster carousel or an in-player audio picker.
 
-### Что получает доступ к моим файлам
+## Installation and permissions
 
-Приложение работает с правами текущего пользователя. Для просмотра оно читает свою медиатеку. Для импорта вы сами выбираете файлы в системном диалоге. При смене папки нужен доступ на запись в выбранное место. Если система спросит разрешение на доступ к загрузкам или внешнему диску, выдавайте его только при необходимости. Полный доступ ко всему диску не требуется. На Mac инструменты установки запускаются в Терминале.
+**Mac.** Open the DMG, run `Install.command` and type **y** at the first prompt. The installer copies F2W to `~/Applications`. The second prompt offers to install FFmpeg and ClamAV via [Homebrew](https://brew.sh/) and download definitions. If Homebrew is missing, install it first and retry from Settings. The app targets macOS 14 or newer. Homebrew support varies with OS and processor, particularly on older Intel Macs. Its packages may require Command Line Tools. Quit F2W before updating.
 
-Поисковый запрос уходит в сторонние каталоги, а для уточнения перевода названия может использоваться Wikidata. Изображения и видео скачиваются с серверов источников. Антивирус получает обновления через интернет. Импортированные видео проверяются локально. У F2W нет регистрации, облачной синхронизации, собственного сервера с видео и фоновой телеметрии.
+**Windows.** Use Windows 10 version 1809 or later, x64, with .NET Framework 4.8 and H.264/AAC playback support. Setup installs to the current user profile. The portable ZIP needs write access beside the executable. Settings downloads the Windows tools from their publishers, verifies SHA-256 and extracts them using Windows PowerShell and .NET. Run the same setup action to update definitions.
 
-## Как смотреть
+Windows binaries are unsigned. The Mac app is ad hoc signed without Apple notarization. Your system may warn before launching. Check the linked SHA-256 list and the origin of the package before opening it. [Apple’s guide to opening downloaded apps](https://support.apple.com/en-us/102445).
 
-1. **Настройки → Язык**. Русский, английский, французский, немецкий или упрощённый китайский. Названия, озвучки и некоторые ошибки источников могут остаться на языке оригинала.
-2. Введите название в поиск и нажмите Return или Enter. Можно попробовать «Оверлорд 3», «Overlord Season 3» или «不死者之王第3季». Работа переводов и совпадений зависит от каталогов.
-3. Откройте карточку, выберите сезон, озвучку и разрешение. Запустите загрузку серии или всех недостающих серий выбранной версии. F2W сам подбирает источник. Когда подходящего видео нет, в выдаче может быть только описание. Резервный вариант должен совпасть по номеру, студии и качеству.
-4. В **Загрузках** дождитесь окончания проверки. Очередь не восстанавливается после закрытия приложения. Перед поездкой откройте серию в **Медиатеке**, убедитесь, что у неё есть звук, и проверьте воспроизведение без сети.
-5. Для своих файлов нажмите **Добавить видео**. Поддерживаются MOV, MP4, M4V и MKV до 1 ГиБ. F2W сохранит проверенную копию, оригинал останется на месте.
+F2W runs as the current user. Select individual files in the system picker or grant access to the folder where you want the library. It does not need Full Disk Access. Searching sends queries to third-party catalogues and sometimes Wikidata for translations. The app fetches posters and media from providers. Imported videos are checked locally. There is no analytics service or cloud sync.
 
-На Mac есть **⌘F** для поиска и **⌘O** для импорта. Если внутри файла несколько аудиодорожек, во время просмотра появится выбор звука. Отдельные потоки картинки и звука собираются в единый MP4 до публикации в медиатеке.
+## Storage, moving and cleanup
 
-## Место и перенос
+The default **30 GB** limit covers saved videos, descriptions, temporary files, posters and antivirus databases. This is a logical disk limit. It does not reserve space or limit RAM, external tools or unrelated processes. The pipeline needs at least 4 GiB free to start a job and space for both input and output. A paused episode starts again from the beginning when you resume.
 
-В **Хранилище** виден объём диска, свободное место, расход F2W и размеры тайтлов, сезонов и серий. Включён начальный лимит **30 ГБ**. Это ограничение данных на диске, место заранее не резервируется. Учитываются видео, описания, временные файлы, постеры и базы. Установленные приложения, внешние программы и их системные кеши в лимит не входят.
-
-- Откройте **Хранилище → Лимит F2W** для изменения. На Windows ноль отключает лимит. При уменьшении лимита видео сохраняются. Новые задачи встанут на паузу, если места не хватает.
-- Нужны минимум 4 ГиБ свободного места для запуска задачи и запас для одновременного хранения исходника и результата. После освобождения места нажмите **Возобновить**. Прерванная серия загрузится заново.
-- В **Настройки → Папка с видео → Перенести** выберите родительскую папку. F2W создаст внутри новую **F2W Media**, скопирует готовые файлы, проверит размеры и переключит путь. Затем удалит предыдущие копии F2W. Существующая папка F2W Media не перезаписывается. Нужен запас места под вторую копию. Дождитесь окончания переноса, не закрывайте приложение и не отключайте диск.
-- Видеофайлы и временные загрузки переезжают вместе. Кеш постеров, базы и настройки остаются в профиле. Если библиотека на внешнем носителе, подключите его перед запуском. Для переноса и удаления завершите или отмените задания в очереди.
-
-| Что | Mac | Windows |
+| Location | Mac | Windows Setup |
 | --- | --- | --- |
-| Программа | `~/Applications/F2W.app` | `%LOCALAPPDATA%\Programs\F2W` |
-| Данные по умолчанию | `~/Library/Application Support/F2W/.data` | `%LOCALAPPDATA%\F2W\.data` |
-| Настройки плеера | UserDefaults | `%LOCALAPPDATA%\F2W\preferences.json` |
+| Application | `~/Applications/F2W.app` | `%LOCALAPPDATA%\Programs\F2W` |
+| Default data | `~/Library/Application Support/F2W/.data` | `%LOCALAPPDATA%\F2W\.data` |
+| Playback preferences | UserDefaults | `%LOCALAPPDATA%\F2W\preferences.json` |
 
-В подпапке **library** находятся MP4 и карточки JSON, в **staging** — временные загрузки. Старая сборка для Mac с уже существующей медиатекой в WebStorm продолжит использовать прежнюю папку. Фактический путь показан в настройках.
+Portable builds keep their profile in **F2W Data** beside the executable. Existing Mac development libraries are detected automatically. Check the current location in **Settings → Video folder**.
 
-## Как удалить
+- In **Storage**, adjust the limit or turn it off. On Windows use zero for unlimited. Lowering the limit keeps existing videos.
+- Finish or cancel pending jobs before moving the library. Choose **Settings → Move** and select a parent directory. F2W creates a new **F2W Media** folder, copies saved videos and descriptions, verifies sizes and switches the active location before removing the old copies. An existing folder is never overwritten. Allow room for the second copy. Leave the drive connected until the move finishes and reconnect it before launching F2W.
+- Delete one saved version, a season or a whole title in **Storage**. Check the file count and size in the confirmation dialog. Deletion skips the system Trash and also removes viewing progress.
 
-**Отдельная серия, сезон или тайтл.** В хранилище найдите нужную строку. На Mac нажмите корзину справа, на Windows — кнопку удаления. Перед подтверждением проверьте название, количество файлов и объём. Выбранные файлы F2W и прогресс просмотра удаляются безвозвратно, минуя системную корзину.
+### Uninstall
 
-**Всё приложение.** В настройках есть кнопка **Удалить F2W навсегда**. Деинсталлятор ещё раз уточнит, удалить ли данные. На Mac можно также закрыть приложение и запустить **Uninstall.command** из DMG. Введите **APP**, чтобы убрать только приложение, или **DELETE**, чтобы стереть и медиатеку. Пустой ввод отменяет удаление. На Windows используйте **Uninstall F2W** из меню «Пуск» или **unins000.exe** в папке установки. В вопросе об очистке данных ответьте «Да» только для полного удаления.
+Use **Settings → Permanently remove F2W** or the standalone uninstaller. Back up videos first if needed. Reconnect any drive containing the library. Full removal permanently deletes managed copies including moved videos. Original imports, unrelated files and shared Homebrew packages stay in place. Unrecognized or damaged files may remain.
 
-Подключите внешний диск с библиотекой, если она перенесена. Полная очистка затрагивает управляемые копии F2W, в том числе в перенесённой папке. Оригиналы импорта, посторонние файлы и общие пакеты Homebrew сохраняются. Нераспознанные повреждённые записи могут остаться. Это обычное удаление файлов, без гарантии уничтожения ранее сделанных резервных копий.
+| Package | Remove |
+| --- | --- |
+| Mac | Run `Uninstall.command` from the disk image. Type `APP` to keep data, `DELETE` for full cleanup or press Return to cancel. |
+| Windows Setup | Select **Uninstall F2W** in Start or run `unins000.exe`. The uninstaller asks whether to erase your data too. |
+| Windows ZIP | Close F2W and launch `Uninstall.cmd` from the extracted folder. Confirm only if you want to delete its data. |
 
-## Что проверяется
+## File checks and limits
 
-1. Движок проверяет HTTPS, допустимые адреса каталогов и CDN, переходы, размеры и структуру потоков. Поддерживает конечные HLS-плейлисты с MPEG-TS, отдельные потоки CMAF и архивные MP4. У архивного файла дополнительно сверяется контрольная сумма.
-2. Временная загрузка проходит локальную проверку [ClamAV](https://docs.clamav.net/manual/Usage/Configuration.html). Если сканер недоступен, пропустил файл или базы старше семи дней, новый файл не публикуется.
-3. FFprobe проверяет дорожки и параметры, FFmpeg декодирует видео. Для пары H.264/AAC проверяются длительность и синхронизация. Остальные входы перекодируются в H.264/AAC, качество может измениться. Лимит входного файла — 1 ГиБ, результата — до 2 ГиБ. Длинные фильмы и тяжёлые версии могут не пройти проверку.
-4. На Mac при обработке файлов используется профиль sandbox-exec с ограничением записи и без сети. На Windows обработчики работают как дочерние процессы пользователя без аналогичной изоляции. Приложение и плеер имеют обычные права пользователя. Проверки снижают риск, но не гарантируют безопасность каждого файла.
+F2W checks HTTPS destinations, redirects, file sizes and stream structure. It supports finite MPEG-TS HLS playlists, paired CMAF streams and suitable MP4 files. ClamAV checks temporary inputs. If scanning fails or definitions are over seven days old, the file is withheld. Use **Update definitions** on Mac or **Set up validation** on Windows.
 
-## Разработка
+FFprobe inspects tracks and dimensions. FFmpeg checks decoding and joins supported H.264/AAC pairs with timing validation. Other supported inputs are transcoded to H.264/AAC, which may affect quality. Limits of 1 GiB per input and up to 2 GiB per result can exclude long films or large high-resolution versions.
 
-Для общего движка нужен Node.js 24. Внешних npm-зависимостей нет. Из корня репозитория запустите `npm test`. Настольные приложения общаются с локальным процессом по стандартным потокам. Старый прототип для браузера доступен через `npm start` на 127.0.0.1:4187. Для работы установленных приложений он не нужен.
+On macOS the processing tools run under a restrictive sandbox-exec profile without network access. Windows runs them as child processes of the current user without equivalent sandbox isolation. The player runs with normal user permissions. These checks cannot guarantee file safety. Only save material you have permission to download. F2W does not unlock DRM-protected media.
 
-**macOS.** Нужны Swift и Command Line Tools с SDK macOS 14 или новее. Для локальной сборки текущей архитектуры выполните `npm run desktop`, затем `open .local/F2W.app`. Для выпуска выполните `zsh packaging/macos/release.sh`. Сценарий получает два архива Node.js с проверкой SHA-256, собирает обе архитектуры, объединяет через lipo и создаёт DMG. Для проверки локальных файлов нужны FFmpeg и ClamAV, базы можно подготовить из настроек.
+## Build from source
 
-**Windows.** В PowerShell из корня выполните `./packaging/windows/build.ps1`. Нужны 64-битные Windows, .NET Framework с компилятором C# и Inno Setup 6. При отсутствии Inno Setup сценарий сборки использует Chocolatey. Результат появится в `.local/F2W-Windows-x64.exe`. Проверки сборки описаны в [workflow](.github/workflows/windows.yml).
+Run `npm test` with Node.js 24. The engine has no external npm dependencies. Desktop clients use standard input and output to communicate with [desktop.js](desktop.js). The legacy browser prototype is available via `npm start` on 127.0.0.1:4187.
 
-- [lib](lib) — поиск, выбор источников, скачивание, проверка и операции с файлами.
-- [desktop.js](desktop.js) — команды настольных клиентов.
-- [native](native) — SwiftUI. [packaging/windows](packaging/windows) — WPF и установщик Windows.
-- [test](test) — тесты с изолированными данными.
+**macOS.** Use Swift and Command Line Tools with a macOS 14+ SDK. Run `npm run desktop` for the local architecture and `open .local/F2W.app`. Run `zsh packaging/macos/release.sh` for a universal DMG. The script checks two Node.js archives, builds SwiftUI for both architectures and combines them using lipo.
 
-Если нашли баг, укажите версию F2W, систему, процессор, шаги и текст ошибки. Не прикладывайте личные видео, токены, адреса сессий или полный путь к домашней папке.
+**Windows.** From PowerShell run `./packaging/windows/build.ps1`. The script uses the .NET Framework C# compiler, Inno Setup 6 and PowerShell. If Inno Setup is missing it tries Chocolatey. The EXE and ZIP appear under `.local`. See [Windows CI](.github/workflows/windows.yml) for the installation and test steps.
 
-## Источники и лицензия
-
-Используются [TVmaze](https://www.tvmaze.com/api) ([CC BY-SA](https://creativecommons.org/licenses/by-sa/4.0/)), [Wikidata](https://www.wikidata.org/), [AniLibria](https://anilibria.top/), [AnimeGO](https://animego.me/), [Anime365](https://smotret-anime.online/), [RUTUBE](https://rutube.ru/) и [Internet Archive](https://archive.org/). Доступность меняется, у проекта нет аффилиации с этими площадками. Загружайте только материалы, которые вам разрешено сохранять. Поддержки обхода DRM нет.
-
-Код F2W распространяется под [MIT](LICENSE). У Node.js, FFmpeg, ClamAV, данных каталогов, изображений и видеоматериалов свои лицензии. Условия распространения встроенного Node.js находятся в NODE-LICENSE.txt внутри установленной сборки.
+If something breaks, include your system, processor, F2W version and steps to reproduce it. Please leave out private links, tokens, full home paths and personal videos. The [MIT license](LICENSE) covers F2W code. See [third-party notices and data sources](THIRD_PARTY.md).
