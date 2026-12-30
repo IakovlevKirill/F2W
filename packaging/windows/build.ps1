@@ -20,3 +20,9 @@ $compiler = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
 if (!(Test-Path $compiler)) { choco install innosetup -y --no-progress }
 & $compiler packaging\windows\installer.iss
 if ($LASTEXITCODE) {throw 'Installer compile failed'}
+$portable = "$root\.local\F2W"
+New-Item -ItemType Directory -Force $portable | Out-Null
+Copy-Item "$out\*" $portable -Recurse -Force
+New-Item -ItemType File -Force "$portable\portable.flag" | Out-Null
+Copy-Item packaging\windows\Uninstall.cmd $portable
+Compress-Archive -Path $portable -DestinationPath "$root\.local\F2W-0.6.0-Windows-x64.zip" -Force

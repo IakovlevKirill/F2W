@@ -14,7 +14,7 @@ process.chdir(dir)
 try {
   const {install,executable,prepare}=await import(new URL('tools.js',lib))
   for(const name of ['clamav','ffmpeg'])await install(name)
-  for(const name of ['clamscan','freshclam','ffmpeg','ffprobe']){
+  for(const name of ['clamscan','ffmpeg','ffprobe']){
     const result=await run(await executable(name),[name.startsWith('ff')?'-version':'--version'])
     console.log(result.stdout.split('\n')[0])
   }

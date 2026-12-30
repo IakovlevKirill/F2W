@@ -28,6 +28,14 @@ jobs:
           if (!$done -or $app.ExitCode) { throw "Smoke test failed ($($app.ExitCode))" }
           $un = Start-Process "$bin\unins000.exe" -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -PassThru
           if (!$un.WaitForExit(60000) -or $un.ExitCode -or (Test-Path "$bin\F2W.exe")) { throw 'Uninstall failed' }
+          Copy-Item "$env:TEMP\windows-*.png" .local
+          $portable = Start-Process .\.local\F2W\F2W.exe -ArgumentList '--smoke' -PassThru
+          if (!$portable.WaitForExit(45000) -or $portable.ExitCode) { throw 'Portable failed' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Preview
+          path: .local/windows-*.png
+          if-no-files-found: error
       - name: Check Windows tools and verify a local video
         timeout-minutes: 5
         run: |
@@ -36,5 +44,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: F2W-Windows
-          path: .local/F2W-Windows-x64.exe
+          path: |
+            .local/F2W-Windows-x64.exe
+            .local/F2W-0.6.0-Windows-x64.zip
           if-no-files-found: error

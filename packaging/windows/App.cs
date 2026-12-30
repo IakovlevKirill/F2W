@@ -18,7 +18,8 @@ class F2W:Window {
     static bool smoke;
     static void Log(string message){if(smoke)File.AppendAllText(Path.Combine(Path.GetTempPath(),"f2w-smoke.log"),message+Environment.NewLine);}
     static readonly string app=AppDomain.CurrentDomain.BaseDirectory;
-    static readonly string home=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"F2W");
+    static readonly bool portable=File.Exists(Path.Combine(app,"portable.flag"));
+    static readonly string home=portable?Path.Combine(app,"F2W Data"):Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"F2W");
     static readonly string pref=Path.Combine(home,"preferences.json");
     static readonly JavaScriptSerializer json=new JavaScriptSerializer {MaxJsonLength=32000000};
     readonly Dictionary<string,string[]> words=new Dictionary<string,string[]>();
@@ -92,7 +93,7 @@ class F2W:Window {
     }
     void Menu(){
         menu.Children.Clear();
-        var logo=Text("F2W",33);logo.Foreground=blue;logo.FontWeight=FontWeights.Bold;menu.Children.Add(logo);
+        var logo=Text("F2W",33);logo.Foreground=blue;logo.FontWeight=FontWeights.Bold;menu.Children.Add(logo);var motto=Text("F R E E   T O   W A T C H",11);motto.Foreground=Brushes.LightGray;motto.Margin=new Thickness(9,0,0,27);menu.Children.Add(motto);
         foreach(var item in new[]{"Медиатека","Поиск","Загрузки","Хранилище","Настройки"}){
             var key=item;
             menu.Children.Add(Btn(L(key),()=>Navigate(key),page==key));
@@ -189,6 +190,29 @@ class F2W:Window {
         foreach(var item in files)prefs.Remove(Key(item));Save();
         await Navigate("Хранилище");
     }
+    void Screenshot(int language){
+        lang=language;
+        Clear("Хранилище",L("Хранилище"));
+        query.Text=lang==0?"Северный ветер":"Northern Wind";
+        ShowDisk(new Row{{"limit",30000000000L},{"used",12800000000L},{"total",512000000000L},{"free",187300000000L}},"Хранилище");
+        var list=new List<Row>();
+        for(int i=1;i<=5;i++){
+            var title=lang==0?"Северный ветер":"Northern Wind";
+            var size=1300000000L+i*50000000L;
+            list.Add(new Row{{"name",title+" · S01E0"+i},{"studio","Studio A"},{"quality",1080},{"size",size},
+                {"saved",new Row{{"group","demo"},{"title",title},{"season",1},{"episode",i},{"bytes",size}}}});
+        }
+        var movie=lang==0?"Тихий океан":"Pacific";
+        list.Add(new Row{{"name",movie},{"quality",1080},{"size",5440000000L},
+            {"saved",new Row{{"group","movie"},{"title",movie},{"bytes",5440000000L}}}});
+        ShowTitles(list,true);
+        UpdateLayout();
+        var bitmap=new System.Windows.Media.Imaging.RenderTargetBitmap((int)ActualWidth,(int)ActualHeight,96,96,PixelFormats.Pbgra32);
+        bitmap.Render(this);
+        var encoder=new System.Windows.Media.Imaging.PngBitmapEncoder();
+        encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
+        using(var file=File.Create(Path.Combine(Path.GetTempPath(),"windows-"+codes[lang]+".png")))encoder.Save(file);
+    }
     async Task Navigate(string key){
         Clear(key,L(key));var g=generation;
         if(key=="Поиск"){query.Focus();return;}
@@ -205,11 +229,19 @@ class F2W:Window {
         if(storage||key=="Настройки"){
             var disk=(Row)(await Call("storage")).First()["storage"];if(g!=generation)return;
             if(!storage){Settings(disk,all.Any(r=>S(r,"status")!="ready"&&S(r,"status")!="error"));return;}
+            ShowDisk(disk,key);
+        }
+        ShowTitles(ready,storage);
+    }
+    void ShowDisk(Row disk,string key){
             var lim=N(disk,"limit");
+            var meter=new ProgressBar {Maximum=Math.Max(lim,N(disk,"used")),Value=N(disk,"used"),Foreground=blue,Background=surface,BorderThickness=new Thickness(0),Height=6,Margin=new Thickness(5,12,5,12)};
+            body.Children.Add(meter);
             Line(L("Занято")+"   "+Size(N(disk,"used"))+" / "+(lim>0?Size(lim):L("Без лимита"))+"    ·    "+L("Свободно")+"   "+Size(N(disk,"free"))+" / "+Size(N(disk,"total")));
             var box=new TextBox {Text=(lim/1e9).ToString(),Width=85,Padding=new Thickness(7)};
             Line(L("Лимит F2W")+" ("+L("ГБ")+", 0 = ∞)",box,Btn(L("Сохранить"),async ()=>{await Call("setLimit","",box.Text);await Navigate(key);}));
-        }
+    }
+    void ShowTitles(List<Row> ready,bool storage){
         if(ready.Count==0)body.Children.Add(Text(L("Пока нет видео")));
         foreach(var title in ready.GroupBy(r=>S(Saved(r),"group")).OrderByDescending(t=>t.Sum(r=>N(r,"size")))){
             var name=L(S(Saved(title.First()),"title"));
@@ -250,7 +282,7 @@ class F2W:Window {
         var setup=Btn(L("Настроить проверку"),async ()=>{if(Yes(L("Загрузить FFmpeg, ClamAV и антивирусные базы?")))await Maintain("prepare","");},true);
         var remove=ActionBtn(L("Удалить F2W навсегда…"),()=>{
             if(!Yes(L("Удалить F2W и данные?")+"\n"+L("Приложение, его видео и настройки будут удалены безвозвратно. Исходники импорта сохранятся.")))return;
-            Process.Start(Path.Combine(app,"unins000.exe"));Close();
+            Process.Start(Path.Combine(app,portable?"Uninstall.cmd":"unins000.exe"));Close();
         });
         move.IsEnabled=setup.IsEnabled=remove.IsEnabled=!busy;
         Line(L("Папка с видео")+"\n"+S(disk,"path"),move);
@@ -267,9 +299,9 @@ class F2W:Window {
                 w.Loaded+=async (s,e)=>{
                     try {
                         await w.Navigate("Медиатека");
-                        if(smoke){foreach(var page in new[]{"Настройки","Хранилище","Загрузки"})await w.Navigate(page);Log("OK");w.Close();}
+                        if(smoke){foreach(var page in new[]{"Настройки","Хранилище","Загрузки"})await w.Navigate(page);w.Screenshot(0);w.Screenshot(1);Log("OK");w.Close();}
                         else {
-                            if(!File.Exists(pref))await w.Navigate("Настройки");
+                            if(!File.Exists(pref)){await w.Navigate("Настройки");w.Save();}
                             w.timer.Start();
                         }
                     }catch(Exception err){if(smoke){Log(err.ToString());Environment.Exit(3);}w.notice.Text=err.Message;}
