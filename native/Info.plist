@@ -5,8 +5,8 @@
 <key>CFBundleExecutable</key><string>ReelScout</string>
 <key>CFBundleIdentifier</key><string>local.reelscout.desktop</string>
 <key>CFBundleIconFile</key><string>F2W.icns</string>
-<key>CFBundleVersion</key><string>7</string>
-<key>CFBundleShortVersionString</key><string>0.7.0</string>
+<key>CFBundleVersion</key><string>8</string>
+<key>CFBundleShortVersionString</key><string>0.7.1</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleDevelopmentRegion</key><string>ru</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>

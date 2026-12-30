@@ -34,6 +34,8 @@ jobs:
           $un = Start-Process "$bin\unins000.exe" -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -PassThru
           if (!$un.WaitForExit(60000) -or $un.ExitCode -or (Test-Path "$bin\F2W.exe")) { throw 'Uninstall failed' }
           foreach ($language in @("ru","en")) {
+            Copy-Item "$env:TEMP\settings-$language.png" ".local\windows-settings-$language.png"
+            Copy-Item "$env:TEMP\library-$language.png" ".local\windows-library-$language.png"
             Copy-Item "$env:TEMP\windows-$language.png" ".local\windows-$language.png"
           }
           $portable = Start-Process .\.local\F2W\F2W.exe -ArgumentList '--smoke' -PassThru
@@ -54,6 +56,6 @@ jobs:
           name: F2W-Windows
           path: |
             .local/F2W-Windows-x64.exe
-            .local/F2W-0.7.0-Windows-x64.zip
+            .local/F2W-0.7.1-Windows-x64.zip
           include-hidden-files: true
           if-no-files-found: error
