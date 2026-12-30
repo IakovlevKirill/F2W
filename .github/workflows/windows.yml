@@ -57,6 +57,6 @@ jobs:
           name: F2W-Windows
           path: |
             .local/F2W-Windows-x64.exe
-            .local/F2W-0.7.1-Windows-x64.zip
+            .local/F2W-0.8.0-Windows-x64.zip
           include-hidden-files: true
           if-no-files-found: error

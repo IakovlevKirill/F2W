@@ -18,7 +18,7 @@ if ($LASTEXITCODE) {throw 'Network dependencies failed'}
 if ($LASTEXITCODE) {throw 'Transport bundle failed'}
 Get-Content native\Language.swift -Encoding utf8 | Where-Object { ($_ -split '\|').Count -eq 5 } | Set-Content "$out\locale.txt" -Encoding UTF8
 $fw = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
-& "$fw\csc.exe" /nologo /target:winexe /platform:x64 /codepage:65001 /optimize+ /win32icon:packaging\windows\F2W.ico /out:"$out\F2W.exe" /r:"$fw\WPF\PresentationCore.dll" /r:"$fw\WPF\PresentationFramework.dll" /r:"$fw\WPF\WindowsBase.dll" /r:System.Xaml.dll /r:System.Web.Extensions.dll /r:System.Windows.Forms.dll /r:System.Net.Http.dll /resource:packaging\windows\Theme.xaml,Theme.xaml packaging\windows\Design.cs packaging\windows\Library.cs packaging\windows\Catalog.cs packaging\windows\App.cs packaging\windows\Updates.cs
+& "$fw\csc.exe" /nologo /target:winexe /platform:x64 /codepage:65001 /optimize+ /win32icon:packaging\windows\F2W.ico /out:"$out\F2W.exe" /r:"$fw\WPF\PresentationCore.dll" /r:"$fw\WPF\PresentationFramework.dll" /r:"$fw\WPF\WindowsBase.dll" /r:System.Xaml.dll /r:System.Web.Extensions.dll /r:System.Windows.Forms.dll /r:System.Net.Http.dll /resource:packaging\windows\Theme.xaml,Theme.xaml packaging\windows\Player.cs packaging\windows\Design.cs packaging\windows\Library.cs packaging\windows\Catalog.cs packaging\windows\App.cs packaging\windows\Updates.cs
 if ($LASTEXITCODE) {throw 'WPF compile failed'}
 & "$fw\csc.exe" /nologo /target:winexe /platform:x64 /codepage:65001 /optimize+ /out:"$out\F2WUpdater.exe" /r:System.Windows.Forms.dll /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll packaging\windows\Apply.cs
 if ($LASTEXITCODE) {throw 'Update helper compile failed'}
@@ -31,4 +31,4 @@ New-Item -ItemType Directory -Force $portable | Out-Null
 Copy-Item "$out\*" $portable -Recurse -Force
 New-Item -ItemType File -Force "$portable\portable.flag" | Out-Null
 Copy-Item packaging\windows\Uninstall.cmd $portable
-Compress-Archive -Path $portable -DestinationPath "$root\.local\F2W-0.7.1-Windows-x64.zip" -Force
+Compress-Archive -Path $portable -DestinationPath "$root\.local\F2W-0.8.0-Windows-x64.zip" -Force
