@@ -29,6 +29,10 @@ for arch in "${archs[@]}"; do
   bins+=(".local/F2W-$arch")
 done
 lipo -create "${bins[@]}" -output "$dest/MacOS/ReelScout"
+# Inspect both slices without launching Intel binaries through Rosetta.
+for binary in ReelScout node; do
+  lipo "$dest/MacOS/$binary" -verify_arch "${archs[@]}"
+done
 cp native/Info.plist "$dest/"
 cat native/Brand.swift native/Icon.tool > .local/draw.swift
 swift -module-cache-path "$CLANG_MODULE_CACHE_PATH" .local/draw.swift "$PWD/.local/Reel.iconset"
