@@ -51,9 +51,36 @@ struct Page {
         if let key=UserDefaults.standard.string(forKey:"recentOverlord"),let e=season.first(where:{$0.key==key}) {return e}
         return season.first
     }
+    @Published var elapsed=0.0
+    @Published var volume:Float=0.8 {didSet{ player.volume=volume;UserDefaults.standard.set(volume,forKey:"volume") }}
+    @Published var muted=false {didSet{player.isMuted=muted}}
+    @Published var paused=false
+    @Published var speed:Float=1 {didSet{
+        player.defaultRate=speed
+        if player.rate>0 { player.rate=speed }
+        UserDefaults.standard.set(speed,forKey:"speed")
+    }}
+    @Published var autoplay = !UserDefaults.standard.bool(forKey:"noAutoplay") {
+        didSet{UserDefaults.standard.set(!autoplay,forKey:"noAutoplay")}
+    }
+    @Published var intervals=[0,90,90]
+    var recent:[String] {
+        get {UserDefaults.standard.stringArray(forKey:"recentFiles") ?? []}
+        set {UserDefaults.standard.set(newValue,forKey:"recentFiles")}
+    }
+    var resumeEntry:Entry? {
+        let options=local.filter{(position[$0.key ?? ""] ?? 0)>0}
+        for key in recent { if let e=options.first(where:{$0.key==key}) {return e} }
+        return options.first
+    }
+    var currentFile:Entry? {local.first{$0.key==watching?.key} ?? watching}
     var nextVideo:Entry? {
-        guard let current=watching,let group=current.groupKey else {return nil}
-        return local.first{$0.groupKey==group && $0.episodeNumber==current.episodeNumber+1 && $0.quality==current.quality}
+        guard let key=currentFile?.nextKey else{return nil}
+        return local.first{$0.key==key}
+    }
+    var versions:[Entry] {
+        guard let keys=currentFile?.versions else{return []}
+        return local.filter{keys.contains($0.key ?? "")}
     }
     var shelf:[Entry] {
         var seen=Set<String>()
@@ -68,9 +95,14 @@ struct Page {
     var downloads:[Entry] { jobs.filter{$0.status != "ready"} }
     init() {
         position=UserDefaults.standard.dictionary(forKey:"positions") as? [String:Double] ?? [:]
+        let prefs=UserDefaults.standard
+        if let v=prefs.object(forKey:"volume") as? Float {volume=v}
+        if let v=prefs.object(forKey:"speed") as? Float, v>=0.5,v<=2 {speed=v}
+        player.volume=volume
+        player.defaultRate=speed
         do { try engine.start() } catch {notice=error.localizedDescription}
-        timeObserver=player.addPeriodicTimeObserver(forInterval: CMTime(seconds:2,preferredTimescale:600),queue:.main) { [weak self] _ in
-            Task { @MainActor in self?.savePosition() }
+        timeObserver=player.addPeriodicTimeObserver(forInterval: CMTime(seconds:0.5,preferredTimescale:600),queue:.main) { [weak self] _ in
+            Task { @MainActor in self?.tick() }
         }
         Task {
             checkUpdate(automatic:true)
@@ -109,11 +141,18 @@ struct Page {
             } catch {notice=error.localizedDescription}
         }
     }
+    func tick() {
+        guard watching != nil else{return}
+        let current=player.currentTime().seconds
+        if current.isFinite {elapsed=max(0,current)}
+        paused=player.timeControlStatus == .paused
+        if abs(elapsed-(position[watching?.key ?? ""] ?? 0))>=2 {savePosition()}
+    }
     func savePosition() {
         guard let e=watching,let k=e.key,let duration=e.duration else {return}
         let t=player.currentTime().seconds
-        if t.isFinite && t>0 {
-            position[k]=(t>duration-5 || t<5) ? 0:t
+        if t.isFinite && t>=0 {
+            position[k]=(t>=duration-3 || t<2) ? 0:t
             UserDefaults.standard.set(position,forKey:"positions")
         }
     }
@@ -125,15 +164,21 @@ struct Page {
         audio=[]
         group=nil
     }
-    func play(_ e:Entry,reset:Bool=false) {
+    func play(_ e:Entry,reset:Bool=false,at:Double?=nil) {
         guard let k=e.key, FileManager.default.fileExists(atPath:e.file.path) else {notice="Файл отсутствует на диске";return}
         leavePlayer()
         watching=e
+        recent=Array(([k]+recent.filter{$0 != k}).prefix(80))
+        let ranges=UserDefaults.standard.array(forKey:"skip."+(e.skipScope ?? k)) as? [Int]
+        intervals=ranges?.count==3 ? ranges! : [0,90,90]
+        paused=false
+        elapsed=at ?? (reset ? 0:position[k] ?? 0)
+        chosen=0
         if e.isOverlord { UserDefaults.standard.set(k,forKey:"recentOverlord") }
         let asset=AVURLAsset(url:e.file)
         let item=AVPlayerItem(asset:asset)
         player.replaceCurrentItem(with:item)
-        if !reset,let t=position[k],t>0 { player.seek(to:CMTime(seconds:t,preferredTimescale:600)) }
+        if elapsed>0 {seek(elapsed)}
         player.play()
         Task {
             guard let g=try? await asset.loadMediaSelectionGroup(for:.audible),player.currentItem === item else {return}
@@ -248,8 +293,8 @@ struct Cinema: NSViewRepresentable {
     let player:AVPlayer
     func makeNSView(context: Context) -> AVPlayerView {
         let v=AVPlayerView()
-        v.controlsStyle = .floating
-        v.showsFullScreenToggleButton=true
+        v.controlsStyle = .none
+        v.showsFullScreenToggleButton=false
         v.player=player
         return v
     }

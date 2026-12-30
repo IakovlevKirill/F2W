@@ -1,3 +1,4 @@
+import {playbackIndex} from './lib/playback.js'
 import { createInterface } from 'node:readline'
 import { basename, extname,resolve } from 'node:path'
 import { players,numbers,streams } from './lib/boom.js'
@@ -58,8 +59,12 @@ async function route({op,id,arg}) {
     case 'art':await saveArt(id,arg);return []
     case 'storage':return [{name:'F2W',provider:'',action:'storage',storage:await storage.snapshot()}]
     case 'remove':await deleteVideos(JSON.parse(arg));return []
-    case 'jobs': syncLibrary(); return [...jobs.values()].map(j=>({...j,directory:library,saved:savedIndex.get(j.key),id:j.key,name:j.title,provider:j.source,
+    case 'jobs': {
+      syncLibrary()
+      const playback=playbackIndex(jobs,savedIndex)
+      return [...jobs.values()].map(j=>({...j,...playback.get(j.key),directory:library,saved:savedIndex.get(j.key),id:j.key,name:j.title,provider:j.source,
       action:j.status==='ready'?'play':'cancel'})).sort((a,b)=>(b.at||0)-(a.at||0))
+    }
     case 'titles': {
       const spec=await resolveName(arg,id)
       const rows=await lookup(spec.ru||spec.name,spec)

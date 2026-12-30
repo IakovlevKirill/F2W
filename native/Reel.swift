@@ -37,26 +37,7 @@ struct Root:View {
     var body:some View {
         Group {
             if let e=m.watching {
-                VStack(spacing:0){
-                    HStack(spacing:18){
-                        Button {m.leavePlayer()} label:{Label(L("Назад"),systemImage:"chevron.left")}
-                            .keyboardShortcut(.escape,modifiers:[])
-                        Text(displayTitle(e.name)).font(.headline).lineLimit(1)
-                        Spacer()
-                        if let next=m.nextVideo {
-                            Button {m.play(next)} label:{Label(L("Следующая"),systemImage:"forward.end.fill")}
-                        }
-                        if m.audio.count>1 {
-                            Picker(L("Звук"),selection:Binding(get:{m.chosen},set:{m.choose($0)})){
-                                ForEach(m.audio.indices,id:\.self) { i in Text(m.audio[i]).tag(i) }
-                            }.fixedSize()
-                        } else { Label(e.tracks?.first?.description ?? L("Одна дорожка"),systemImage:"waveform").foregroundStyle(secondaryInk) }
-                    }.padding(20)
-                    Cinema(player:m.player)
-                        .onReceive(NotificationCenter.default.publisher(for:.AVPlayerItemDidPlayToEndTime)) { event in
-                            if let item=event.object as? AVPlayerItem, item === m.player.currentItem,let next=m.nextVideo { m.play(next,reset:true) }
-                        }
-                }.background(Color.black)
+                PlayerScreen(entry:e)
             } else {
                 HStack(spacing:0) {
                     sidebar
@@ -167,6 +148,7 @@ struct Root:View {
         return part+" "+String(Int(e.episodeNumber))+"     "+detail
     }
     @ViewBuilder var home:some View {
+        if let recent=m.resumeEntry { ResumeTile(entry:recent) }
         ZStack(alignment:.bottomLeading) {
             Art(source:anime ? overlordBanner : banner)
             LinearGradient(colors:[Color.black.opacity(0.88),Color.black.opacity(0.48),.clear],startPoint:.leading,endPoint:.trailing)

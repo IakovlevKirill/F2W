@@ -21,6 +21,9 @@ struct Track: Decodable {
 struct Entry: Decodable {
     var storage:DiskInfo?
     var directory:String?
+    var nextKey:String?
+    var skipScope:String?
+    var versions:[String]?
     var saved:SavedInfo?
     var id: String?
     var name: String

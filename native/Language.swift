@@ -3,6 +3,21 @@ import Foundation
 let languages=[("ru","Русский"),("en","English"),("fr","Français"),("de","Deutsch"),("zh","简体中文")]
 private let words:[String:[String]] = {
     let rows="""
+Продолжить просмотр|Continue watching|Reprendre la lecture|Weiterschauen|继续观看
+Воспроизведение|Playback|Lecture|Wiedergabe|播放
+Автопереход к следующей серии|Autoplay next episode|Lire automatiquement l’épisode suivant|Nächste Folge automatisch abspielen|自动播放下一集
+Скорость|Speed|Vitesse|Tempo|播放速度
+Громкость|Volume|Volume|Lautstärke|音量
+На весь экран|Full screen|Plein écran|Vollbild|全屏
+Версия на диске|Local version|Version locale|Lokale Version|本地版本
+Пропустить заставку|Skip intro|Passer le générique|Intro überspringen|跳过片头
+Пропустить титры|Skip credits|Passer le générique de fin|Abspann überspringen|跳过片尾
+Начало заставки|Intro starts at|Début du générique|Intro ab|片头开始
+Длина заставки|Intro length|Durée du générique|Intro-Länge|片头时长
+Титры до конца|Credits at the end|Durée du générique de fin|Abspann am Ende|片尾时长
+Интервалы в секундах для этого сезона или видео. Ноль отключает пропуск.|Seconds for this season or video. Set length to zero to disable.|Secondes pour cette saison ou vidéo. Durée nulle pour désactiver.|Sekunden für diese Staffel oder dieses Video. Länge null deaktiviert die Funktion.|按季或视频设置秒数。时长为零时禁用。
+Горячие клавиши|Shortcuts|Raccourcis|Tastenkürzel|快捷键
+Пробел — пауза · ← → 10 с · ↑ ↓ звук · F экран · M без звука · N далее · S пропуск|Space pause · ← → 10s · ↑ ↓ volume · F full screen · M mute · N next · S skip|Espace pause · ← → 10 s · ↑ ↓ volume · F plein écran · M muet · N suite · S passer|Leertaste Pause · ← → 10 s · ↑ ↓ Lautstärke · F Vollbild · M stumm · N weiter · S überspringen|空格 暂停 · ← → 10 秒 · ↑ ↓ 音量 · F 全屏 · M 静音 · N 下一集 · S 跳过
 Свободно на диске|Free on disk|Espace libre|Freier Speicher|磁盘可用空间
 На этом компьютере|On this PC|Sur cet ordinateur|Auf diesem PC|在此电脑上
 Откройте поиск или добавьте видео с компьютера.|Search or add a video from your PC.|Recherchez ou ajoutez une vidéo de votre PC.|Suche oder füge ein Video vom PC hinzu.|搜索或添加电脑上的视频。
