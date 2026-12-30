@@ -1,0 +1,8 @@
+.idea/
+.local/
+.data/
+.env*
+node_modules/
+.DS_Store
+*.mp4
+*.part

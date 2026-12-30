@@ -1,0 +1,17 @@
+{
+  "name": "f2w",
+  "version": "0.6.0",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test",
+    "signatures": "mkdir -p .data/db && freshclam --config-file=freshclam.conf --datadir=\"$PWD/.data/db\"",
+    "desktop": "zsh native/build.sh"
+  }
+}

@@ -1,0 +1,37 @@
+:root {color-scheme:dark; font:16px -apple-system,BlinkMacSystemFont,Arial,sans-serif; background:#101115;color:#f4f4f5;--dim:#a1a5b2;--lime:#c0f68b}
+* {box-sizing:border-box}
+body {margin:0 auto;width:min(92%,900px)}
+header,nav,form,.row,#examples,.actions {display:flex;align-items:center;gap:10px}
+header,.row {justify-content:space-between}
+header {padding:24px 0;border-bottom:1px solid #2c2d35}
+strong {font-size:21px;letter-spacing:-.7px}
+i {font-size:14px;font-style:normal;color:#101115;background:var(--lime);padding:7px 8px 7px 10px;border-radius:10px;margin-right:6px;vertical-align:2px}
+main {min-height:68vh;padding:54px 0}
+h1 {letter-spacing:-1.6px;font-size:clamp(32px,5vw,46px);margin:0 0 24px}
+h2 {font-size:20px;margin:34px 0 14px;letter-spacing:-.35px}
+input,button,select {font:inherit;border:0;border-radius:10px;padding:11px 16px;background:#282a32;color:inherit}
+input {flex:1;min-width:0;background:#1c1e25;padding:17px;border:1px solid #34363f}
+button,select {cursor:pointer;font-size:14px;font-weight:550}
+button:hover {filter:brightness(1.25)}
+:focus-visible {outline:2px solid var(--lime)}
+button:disabled {opacity:.55}
+.accent {background:var(--lime);color:#152210;padding:17px 26px;font-size:16px}
+nav button,#examples button {background:none;color:var(--dim)}
+nav .selected {background:#292c35;color:white}
+#examples {flex-wrap:wrap;margin:15px 0 32px;gap:8px}
+#examples button {border:1px solid #343640;padding:6px 11px;border-radius:18px;font-size:13px}
+.row {padding:14px 0;border-bottom:1px solid #282a32}
+.row>div:first-child {min-width:0;overflow-wrap:anywhere;line-height:1.45}
+.actions {flex-wrap:wrap;justify-content:flex-end;flex-shrink:0;max-width:48%}
+small,p,footer,a {display:block;font-size:14px;color:var(--dim);line-height:1.6}
+small {margin-top:4px}
+a {display:inline}
+footer {padding:22px 0;border-top:1px solid #282a32}
+.panel {background:#191b22;border-radius:14px;padding:0 18px;margin:6px 0}
+.panel .row:last-child {border-bottom:0}
+.error {color:#ffb8a8}
+.play {color:var(--lime)}
+video {width:100%;max-height:62vh;border-radius:14px;background:black}
+#player h2 {margin-top:10px}
+#note:not(:empty) {position:fixed;bottom:30px;left:50%;transform:translateX(-50%);border-radius:12px;background:#343840;padding:14px;box-shadow:0 10px 24px #0006;max-width:90%}
+@media(max-width:600px){header{flex-wrap:wrap} main{padding:32px 0} .actions{max-width:45%}button,select {padding:10px} nav{gap:0} strong{font-size:18px}}

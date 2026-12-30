@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reel Scout</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header>
+    <strong><i>▶</i> Reel Scout</strong>
+    <nav><button id="find" class="selected">Поиск</button><button id="saved">Медиатека</button></nav>
+  </header>
+  <main>
+    <section id="search">
+      <h1>Что посмотрим?</h1>
+      <form><input type="search" placeholder="Фильм, сериал или аниме" aria-label="Название" required maxlength="100" autofocus><button class="accent">Найти</button></form>
+      <div id="examples"></div>
+      <div id="results" aria-live="polite"></div>
+    </section>
+    <section id="library" hidden>
+      <h1>Медиатека</h1>
+      <div id="player" hidden><video controls playsinline preload="metadata"></video><h2></h2></div>
+      <div id="jobs"></div>
+    </section>
+    <div id="note" role="status"></div>
+  </main>
+  <footer>Reel Scout &nbsp; / &nbsp; Данные сериалов · <a href="https://www.tvmaze.com/" target="_blank" rel="noreferrer">TVmaze</a> · CC BY-SA</footer>
+</body>
+</html>
