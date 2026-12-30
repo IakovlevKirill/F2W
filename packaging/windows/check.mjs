@@ -1,4 +1,4 @@
-import {mkdtemp,mkdir,writeFile,rm} from 'node:fs/promises'
+import {mkdtemp,rm} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {pathToFileURL} from 'node:url'
@@ -12,15 +12,13 @@ const dir=await mkdtemp(join(tmpdir(),'f2w-check-'))
 const cwd=process.cwd()
 process.chdir(dir)
 try {
-  const {install,executable}=await import(new URL('tools.js',lib))
+  const {install,executable,prepare}=await import(new URL('tools.js',lib))
   for(const name of ['clamav','ffmpeg'])await install(name)
   for(const name of ['clamscan','freshclam','ffmpeg','ffprobe']){
     const result=await run(await executable(name),[name.startsWith('ff')?'-version':'--version'])
     console.log(result.stdout.split('\n')[0])
   }
-  // An offline fixture, never shipped and never installed into a real profile.
-  await mkdir('.data/db',{recursive:true})
-  await writeFile('.data/db/test.ndb','F2W.Synthetic.Marker:0:*:4642572d544553542d4f4e4c592d4d41524b4552\n')
+  await prepare()
   const file=join(dir,'input.mp4')
   await run(await executable('ffmpeg'),['-f','lavfi','-i','testsrc2=size=640x360:rate=25','-f','lavfi','-i','anullsrc','-t','4','-c:v','libx264','-c:a','aac',file])
   const {verify}=await import(new URL('verify.js',lib))
