@@ -16,16 +16,21 @@ static class PlayerTest {
     static object Call(string method,params object[] args){return type.GetMethod(method,Flags).Invoke(window,args);}
     static object Field(string name){return type.GetField(name,Flags).GetValue(window);}
     static void Check(bool ok,string message){if(!ok)throw new Exception(message);}
+    static void Stage(string name){Console.WriteLine(DateTime.UtcNow.ToString("O")+" "+name);}
     static async Task Exercise(){
+        Stage("Library");
         await (Task)Call("Navigate","Медиатека");
+        await Task.Delay(150);
         var local=(List<Row>)Field("local");
         Check(local.Count==1,"Expected a single synthetic clip");
-        Call("Play",local[0],false,null);
+        Stage("Play");Call("Play",local[0],false,null);
         var video=(MediaElement)Field("video");
         Check(video!=null,"Missing player");
-        Call("Mute");Check(video.IsMuted,"Mute");Call("Mute");
-        Call("FullScreen");Check(window.WindowStyle==WindowStyle.None,"Full screen");Call("FullScreen");
-        Call("PlayerOptions");var options=(Popup)Field("options");
+        await Task.Delay(150);
+        Stage("Volume");Call("Mute");Check(video.IsMuted,"Mute");Call("Mute");
+        Stage("Full screen");Call("FullScreen");Check(window.WindowStyle==WindowStyle.None,"Full screen");Call("FullScreen");
+        await Task.Delay(150);
+        Stage("Settings");Call("PlayerOptions");var options=(Popup)Field("options");
         Check(options.IsOpen,"Playback settings");options.IsOpen=false;
         for(int i=0;i<80&&!(bool)Field("opened");i++)await Task.Delay(100);
         var notice=(TextBlock)Field("notice");
@@ -37,11 +42,17 @@ static class PlayerTest {
         Console.WriteLine("WPF MediaOpened and seek OK");
     }
     [STAThread] public static int Main(){
+        Task.Delay(30000).ContinueWith(t=>{Console.Error.WriteLine("Player timed out");Environment.Exit(1);});
+        try{return Run();}catch(Exception e){Console.Error.WriteLine(e);return 1;}
+    }
+    static int Run(){
+        Stage("Start");
         var app=new Application();
+        app.DispatcherUnhandledException+=(s,e)=>{Console.Error.WriteLine(e.Exception);Environment.Exit(1);};
         type=Assembly.LoadFrom(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"F2W.exe")).GetType("F2W");
-        window=(Window)Activator.CreateInstance(type,true);
+        Stage("Create window");window=(Window)Activator.CreateInstance(type,true);
         window.Loaded+=async (sender,args)=>{
-            try {await Exercise();window.Close();}
+            try {await Exercise();Stage("Closing");app.Shutdown();}
             catch(Exception e){Console.Error.WriteLine(e);Environment.Exit(1);}
         };
         return app.Run(window);
