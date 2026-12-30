@@ -89,10 +89,17 @@ struct Root:View {
     }
     var sidebar:some View {
         VStack(alignment:.leading,spacing:6) {
-            HStack(spacing:10){
-                ArrowLogo().fill(LinearGradient(colors:[Color(red:0.82,green:0.94,blue:1),accentInk,Color(red:0.40,green:0.56,blue:0.96)],startPoint:.topLeading,endPoint:.bottomTrailing)).frame(width:42,height:35)
-                VStack(alignment:.leading,spacing:0){Text("F2W").font(.system(size:24,weight:.heavy)).tracking(-0.6);Text("FREE TO WATCH").font(.system(size:9,weight:.bold)).tracking(1.6).foregroundStyle(secondaryInk)}
-            }.padding(.leading,11).padding(.top,22).padding(.bottom,28)
+            Button {
+                m.navigate("Главная")
+                focused=false
+            } label:{
+                HStack(spacing:10){
+                    ArrowLogo().fill(LinearGradient(colors:[Color(red:0.82,green:0.94,blue:1),accentInk,Color(red:0.40,green:0.56,blue:0.96)],startPoint:.topLeading,endPoint:.bottomTrailing)).frame(width:42,height:35)
+                    VStack(alignment:.leading,spacing:0){Text("F2W").font(.system(size:24,weight:.heavy)).tracking(-0.6);Text("FREE TO WATCH").font(.system(size:9,weight:.bold)).tracking(1.6).foregroundStyle(secondaryInk)}
+                }.padding(.leading,11).padding(.vertical,8).frame(maxWidth:.infinity,alignment:.leading)
+            }.buttonStyle(MediaCardStyle(radius:11))
+                .accessibilityLabel(L("Главная")).help(L("Главная"))
+                .padding(.top,14).padding(.bottom,20)
             ForEach(nav,id:\.1) { entry in
                 RailButton(symbol:entry.0,label:L(entry.1),active:m.screen==entry.1,
                            count:entry.1=="Медиатека" ? m.local.count : entry.1=="Загрузки" ? m.downloads.count : 0) {

@@ -17,6 +17,12 @@ static class PlayerTest {
     static object Field(string name){return type.GetField(name,Flags).GetValue(window);}
     static void Check(bool ok,string message){if(!ok)throw new Exception(message);}
     static void Stage(string name){Console.WriteLine(DateTime.UtcNow.ToString("O")+" "+name);}
+    static Button SidebarButtonAt(double x,double y){
+        var rail=(DockPanel)Field("rail");
+        var hit=rail.InputHitTest(new Point(x,y)) as DependencyObject;
+        while(hit!=null && !(hit is Button))hit=System.Windows.Media.VisualTreeHelper.GetParent(hit);
+        return hit as Button;
+    }
     static async Task Exercise(){
         // F2W.exe --smoke has already opened the populated library. Exercise the
         // controls separately with the same verified file and its actual tracks.
@@ -78,6 +84,13 @@ static class PlayerTest {
         await (Task)Call("BackFromVideo");
         Check((string)Field("page")=="Медиатека" && Field("video")==null,"Return");
         Console.WriteLine("Previous, next, boundaries and return to episodes OK");
+        window.UpdateLayout();
+        var brand=SidebarButtonAt(30,36);
+        Check(brand!=null && brand==SidebarButtonAt(80,32) && brand==SidebarButtonAt(175,36),"Sidebar logo hit area");
+        brand.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        for(int i=0;i<100 && !brand.IsEnabled;i++)await Task.Delay(50);
+        Check(brand.IsEnabled && (string)Field("page")=="Главная" && notice.Text=="","Sidebar logo navigation");
+        Console.WriteLine("Sidebar logo returns to Home OK");
     }
     [STAThread] public static int Main(){
         var log=new StreamWriter(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"player.log")){AutoFlush=true};

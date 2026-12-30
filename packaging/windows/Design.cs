@@ -129,7 +129,10 @@ partial class F2W {
         query.ToolTip=placeholder.Text;goButton.ToolTip=L("Поиск");
         var mark=new Shape{Data=Geometry.Parse("M0,99.5 L28.5,10.5 74.8,10.5 76.5,0 100,21.3 70.1,43 72,32 47,32 42,47.3 66.3,47.3 59.7,67.8 35.3,67.8 25,99.5 Z"),
             Fill=Fade("#D1F0FF","#668FF5"),Stretch=Stretch.Fill,Width=42,Height=35};
-        var top=Stack(Gap(Across(mark,Gap(Stack(Text("F2W",24,ink,true),Text("F R E E   T O   W A T C H",9,muted,true)),10)),11,19,0,27));
+        var brand=Across(mark,Gap(Stack(Text("F2W",24,ink,true),Text("F R E E   T O   W A T C H",9,muted,true)),10));
+        var homeButton=Tap(brand,()=>Navigate("Главная"),help:L("Главная"));
+        homeButton.Padding=new Thickness(11,8,0,8);
+        var top=Stack(Gap(homeButton,0,11,0,19));
         var bottom=Stack();
         foreach(var k in new[]{"Главная","Поиск","Медиатека","Загрузки","Настройки","Добавить видео"}){
             var active=page==k;
