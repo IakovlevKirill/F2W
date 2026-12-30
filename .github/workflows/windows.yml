@@ -1,0 +1,25 @@
+name: Windows
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  desktop:
+    runs-on: windows-2025
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build WPF and Inno Setup
+        run: ./packaging/windows/build.ps1
+      - name: Test the packaged engine
+        run: |
+          & .\.local\windows\node.exe --test
+          if ($LASTEXITCODE) {throw 'Tests failed'}
+          $app = Start-Process .\.local\windows\F2W.exe -ArgumentList '--smoke' -PassThru -Wait
+          if ($app.ExitCode) { throw "Smoke test failed ($($app.ExitCode))" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: F2W-Windows
+          path: .local/F2W-Windows-x64.exe
+          if-no-files-found: error

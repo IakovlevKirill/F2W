@@ -1,0 +1,22 @@
+$ErrorActionPreference = 'Stop'
+Set-Location "$PSScriptRoot\..\.."
+$root = (Get-Location).Path
+$out = "$root\.local\windows"
+New-Item -ItemType Directory -Force "$out\engine" | Out-Null
+$zip = "$root\.local\node.zip"
+Invoke-WebRequest -UseBasicParsing https://nodejs.org/dist/v24.24.0/node-v24.24.0-win-x64.zip -OutFile $zip
+if ((Get-FileHash $zip).Hash -ne '97cde0e6f2bfc44422cdb37ea507ca06f257b8bd70852ee532d44684e46561fc') { throw 'Node SHA-256' }
+Expand-Archive $zip "$root\.local" -Force
+$node = "$root\.local\node-v24.24.0-win-x64"
+Copy-Item "$node\node.exe" $out
+Copy-Item "$node\LICENSE" "$out\NODE-LICENSE.txt"
+Copy-Item LICENSE "$out\LICENSE.txt"
+Copy-Item lib,package.json,desktop.js,maintenance.js,freshclam.conf -Destination "$out\engine" -Recurse -Force
+Get-Content native\Language.swift -Encoding utf8 | Where-Object { ($_ -split '\|').Count -eq 5 } | Set-Content "$out\locale.txt" -Encoding UTF8
+$fw = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
+& "$fw\csc.exe" /nologo /target:winexe /platform:x64 /codepage:65001 /optimize+ /win32icon:packaging\windows\F2W.ico /out:"$out\F2W.exe" /r:"$fw\WPF\PresentationCore.dll" /r:"$fw\WPF\PresentationFramework.dll" /r:"$fw\WPF\WindowsBase.dll" /r:System.Xaml.dll /r:System.Web.Extensions.dll /r:System.Windows.Forms.dll packaging\windows\App.cs
+if ($LASTEXITCODE) {throw 'WPF compile failed'}
+$compiler = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+if (!(Test-Path $compiler)) { choco install innosetup -y --no-progress }
+& $compiler packaging\windows\installer.iss
+if ($LASTEXITCODE) {throw 'Installer compile failed'}
