@@ -15,6 +15,19 @@ private let words:[String:[String]] = {
 Файлы F2W и прогресс просмотра будут удалены безвозвратно.|F2W files and viewing progress will be permanently deleted.|Les fichiers F2W et la progression de lecture seront définitivement supprimés.|Die Dateien in F2W und der Wiedergabefortschritt werden endgültig gelöscht.|将永久删除 F2W 文件与播放进度。
 Медиатека изменилась. Проверьте выбор ещё раз.|The library has changed. Check your selection again.|La bibliothèque a changé. Vérifiez votre sélection.|Die Mediathek hat sich geändert. Prüfe deine Auswahl erneut.|媒体库已发生变化，请重新检查所选项目。
 Не удалось удалить все файлы. Проверьте медиатеку.|Some files could not be deleted. Check your library.|Certains fichiers n’ont pas pu être supprimés. Vérifiez la bibliothèque.|Nicht alle Dateien konnten gelöscht werden. Prüfe deine Mediathek.|部分文件无法删除，请检查媒体库。
+Обновления|Updates|Mises à jour|Updates|更新
+Проверять обновления при запуске|Check for updates at startup|Rechercher les mises à jour au démarrage|Beim Start nach Updates suchen|启动时检查更新
+Проверить обновления|Check for updates|Rechercher les mises à jour|Nach Updates suchen|检查更新
+Проверяем обновления…|Checking for updates…|Recherche de mises à jour…|Updates werden gesucht…|正在检查更新…
+Установлена последняя версия|You’re up to date|Votre version est à jour|Du bist auf dem neuesten Stand|已是最新版本
+Не удалось проверить обновления. Повторите позже.|Could not check for updates. Try again later.|Vérification impossible. Réessayez plus tard.|Updateprüfung fehlgeschlagen. Später erneut versuchen.|检查更新失败，请稍后重试。
+Скачать обновление и перезапустить F2W?|Download the update and restart F2W?|Télécharger la mise à jour et relancer F2W ?|Update herunterladen und F2W neu starten?|下载更新并重启 F2W？
+Обновить|Update|Mettre à jour|Aktualisieren|更新
+Позже|Later|Plus tard|Später|稍后
+Больше не показывать|Don’t show again|Ne plus afficher|Nicht mehr anzeigen|不再提示
+Обновление доступно в настройках|Update available in Settings|Mise à jour disponible dans les réglages|Update in den Einstellungen verfügbar|可在设置中更新
+Загружаем и проверяем обновление…|Downloading and checking the update…|Téléchargement et vérification…|Update wird geladen und geprüft…|正在下载并验证更新…
+Не удалось установить обновление. Повторите позже.|Could not install the update. Try again later.|Installation impossible. Réessayez plus tard.|Update fehlgeschlagen. Später erneut versuchen.|安装更新失败，请稍后重试。
 Настройки|Settings|Réglages|Einstellungen|设置
 Папка с видео|Video folder|Dossier des vidéos|Videoordner|视频文件夹
 Перенести…|Move…|Déplacer…|Verschieben…|迁移…
