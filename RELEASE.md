@@ -1,37 +1,37 @@
-# F2W 0.8.1 · Free to Watch
+# F2W 0.8.2 · Free to Watch
 
-**С главной сразу к нужной серии.** Нажмите на баннер, чтобы продолжить просмотр. Когда выйдете из плеера, F2W откроет список серий и выделит ту, на которой вы остановились.
+**Переключайте серии прямо в плеере.** Нажмите **Серии** или **E**, выберите сезон и нужную серию. Видео откроется в том же окне, даже если вы смотрите на полном экране.
 
 С версии 0.7.0 откройте **Настройки → Обновления → Проверить обновления**. Для 0.6.0 установите новую версию вручную один раз.
 
 | Система · System | Файл · Download | Первый запуск · First launch |
 | --- | --- | --- |
-| Windows 10/11 x64 | [Setup EXE](https://github.com/IakovlevKirill/F2W/releases/download/v0.8.1/F2W-0.8.1-Windows-x64-Setup.exe) | Мастер установки · Run the wizard |
-| Windows 10/11 x64 | [Portable ZIP](https://github.com/IakovlevKirill/F2W/releases/download/v0.8.1/F2W-0.8.1-Windows-x64.zip) | Распакуйте всю папку · Extract and run `F2W.exe` |
-| macOS 14+ · Apple Silicon / Intel | [Universal DMG](https://github.com/IakovlevKirill/F2W/releases/download/v0.8.1/F2W-0.8.1-macOS-Universal.dmg) | Откройте образ · Run `Install.command` |
+| Windows 10/11 x64 | [Setup EXE](https://github.com/IakovlevKirill/F2W/releases/download/v0.8.2/F2W-0.8.2-Windows-x64-Setup.exe) | Мастер установки · Run the wizard |
+| Windows 10/11 x64 | [Portable ZIP](https://github.com/IakovlevKirill/F2W/releases/download/v0.8.2/F2W-0.8.2-Windows-x64.zip) | Распакуйте всю папку · Extract and run `F2W.exe` |
+| macOS 14+ · Apple Silicon / Intel | [Universal DMG](https://github.com/IakovlevKirill/F2W/releases/download/v0.8.2/F2W-0.8.2-macOS-Universal.dmg) | Откройте образ · Run `Install.command` |
 
-[SHA-256](https://github.com/IakovlevKirill/F2W/releases/download/v0.8.1/SHA256SUMS.txt) · [Инструкция](https://github.com/IakovlevKirill/F2W/blob/v0.8.1/README.ru.md) · [English guide](https://github.com/IakovlevKirill/F2W/blob/v0.8.1/README.md) · [Компоненты / Tools](https://github.com/IakovlevKirill/F2W/blob/v0.8.1/THIRD_PARTY.md)
+[SHA-256](https://github.com/IakovlevKirill/F2W/releases/download/v0.8.2/SHA256SUMS.txt) · [Инструкция](https://github.com/IakovlevKirill/F2W/blob/v0.8.2/README.ru.md) · [English guide](https://github.com/IakovlevKirill/F2W/blob/v0.8.2/README.md) · [Компоненты / Tools](https://github.com/IakovlevKirill/F2W/blob/v0.8.2/THIRD_PARTY.md)
 
-![Главная F2W](https://raw.githubusercontent.com/IakovlevKirill/F2W/v0.8.1/docs/windows-home-ru.png)
+![Главная F2W](https://raw.githubusercontent.com/IakovlevKirill/F2W/v0.8.2/docs/windows-home-ru.png)
 
 ## Что изменилось на Mac и Windows
 
-- **Карточки и строки серий** плавно подсвечиваются при наведении. Чтобы открыть сериал или включить скачанную серию, нажмите на обложку, название или свободное место в строке. Для отмены загрузки и удаления оставили отдельные кнопки.
-- **При открытии видео** появляется короткий переход. Воспроизведение начинается сразу, как только плеер готов.
-- **Предыдущая и следующая серии** доступны прямо в плеере. Можно использовать кнопки или клавиши **P** и **N**. Они работают в пределах одного сезона, озвучки и качества. Если соседней серии нет на диске, соответствующая кнопка неактивна.
-- Кнопка **Назад** ведёт из полноэкранного режима сразу к списку серий. Клавиша **Esc** сначала возвращает окно к обычному размеру.
+- Над шкалой времени теперь три кнопки — **Предыдущая серия**, **Серии** и **Следующая серия**. Перемотка на 10 секунд осталась внизу.
+- В списке собраны скачанные серии этого сериала по сезонам. Видны текущая серия, прогресс просмотра, озвучка и качество. Повторный выбор текущей серии просто закроет список.
+- **P** и **N** переключают соседние серии в том же сезоне, озвучке и качестве. Если соседней серии нет на диске, её кнопка неактивна. Через **E** можно перейти к любой скачанной серии.
+- **Esc** закрывает открытый список. Повторное нажатие вернёт полноэкранный плеер в окно.
 
 ## English
 
-Click anywhere on a saved series or episode row to open it. Click the Home banner to resume playback. Use Back to see the episode list with your current episode highlighted.
+Open **Episodes** with **E** to switch to any downloaded episode of this show in full screen. The list groups episodes by season and shows your progress, audio version and resolution. Select the current episode or press **Esc** to dismiss the list without interrupting playback.
 
-**P** and **N** switch between adjacent saved episodes in the same season, audio version and resolution. A missing episode disables its button. The player fades in as the video loads.
+**Previous episode** and **Next episode** now sit above the timeline, separate from the 10-second seek buttons. **P** and **N** still switch to adjacent episodes in the same season, audio version and resolution.
 
-Update from 0.7.x or 0.8.0 via **Settings → Updates**. Install manually once if you are on 0.6.0.
+For versions 0.7.0 and later, open **Settings → Updates**. Install manually once if you are on 0.6.0.
 
 ## Сборки · Builds
 
-[Проверки Windows / Windows checks](https://github.com/IakovlevKirill/F2W/actions/runs/52776576040) · [MIT](https://github.com/IakovlevKirill/F2W/blob/v0.8.1/LICENSE) · [Сообщить о проблеме / Report a problem](https://github.com/IakovlevKirill/F2W/issues)
+[Проверки Windows / Windows checks](https://github.com/IakovlevKirill/F2W/actions/runs/52778642694) · [MIT](https://github.com/IakovlevKirill/F2W/blob/v0.8.2/LICENSE) · [Сообщить о проблеме / Report a problem](https://github.com/IakovlevKirill/F2W/issues)
 
 На Mac используется локальная подпись без нотариального заверения Apple. Windows может предупредить о неизвестном издателе. Сверьте контрольные суммы перед установкой.
 
