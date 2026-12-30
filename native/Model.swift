@@ -47,6 +47,7 @@ struct Page {
     var group:AVMediaSelectionGroup?
     var local:[Entry] { jobs.filter{$0.status=="ready"} }
     @Published var openGroup:String?
+    @Published var returnEpisodeKey:String?
     @Published var showAnime=true
     var season:[Entry] {
         let options=local.filter{$0.isOverlord}
@@ -81,6 +82,10 @@ struct Page {
         return options.first
     }
     var currentFile:Entry? {local.first{$0.key==watching?.key} ?? watching}
+    var previousVideo:Entry? {
+        guard let key=currentFile?.previousKey else{return nil}
+        return local.first{$0.key==key}
+    }
     var nextVideo:Entry? {
         guard let key=currentFile?.nextKey else{return nil}
         return local.first{$0.key==key}
@@ -163,6 +168,15 @@ struct Page {
             UserDefaults.standard.set(position,forKey:"positions")
         }
     }
+    // Only a user exit changes the destination. Replacing an item during
+    // autoplay, version changes or stepping must keep the player on screen.
+    func exitPlayback(){
+        if let file=currentFile,let group=file.groupKey,screen=="Главная" || screen=="Медиатека" {
+            navigate("Медиатека")
+            openGroup=group
+            returnEpisodeKey=file.key
+        }else{leavePlayer()}
+    }
     func leavePlayer() {
         player.pause()
         savePosition()
@@ -212,6 +226,7 @@ struct Page {
         screen=name
         if name=="Хранилище" {Task {await readStorage()}}
         openGroup=nil
+        returnEpisodeKey=nil
         filter=""
         stack=[]
     }
@@ -298,11 +313,17 @@ struct Page {
 
 struct Cinema: NSViewRepresentable {
     let player:AVPlayer
+    @Binding var ready:Bool
+    final class Coordinator {var display:NSKeyValueObservation?}
+    func makeCoordinator()->Coordinator {Coordinator()}
     func makeNSView(context: Context) -> AVPlayerView {
         let v=AVPlayerView()
         v.controlsStyle = .none
         v.showsFullScreenToggleButton=false
         v.player=player
+        context.coordinator.display=v.observe(\.isReadyForDisplay,options:[.initial,.new]) { view,_ in
+            DispatchQueue.main.async {ready=view.isReadyForDisplay}
+        }
         return v
     }
     func updateNSView(_ view: AVPlayerView,context:Context) {}

@@ -21,6 +21,7 @@ struct Track: Decodable {
 struct Entry: Decodable {
     var storage:DiskInfo?
     var directory:String?
+    var previousKey:String?
     var nextKey:String?
     var skipScope:String?
     var versions:[String]?
@@ -65,10 +66,11 @@ struct Entry: Decodable {
         guard let k=key else {return nil}
         if k.hasPrefix("boom-") { return k.split(separator:"-").prefix(3).joined(separator:"-")+"-"+String(quality ?? 0) }
         if k.hasPrefix("anime-") {return k.split(separator:"-").prefix(2).joined(separator:"-")+"-"+String(quality ?? 0)}
+        if let saved,saved.episode != nil {return "episodes:"+saved.group+":"+String(saved.season ?? 0)}
         return nil
     }
     var episodeNumber: Double {
-        number ?? Double(key?.split(separator:"-").dropLast().last.map(String.init) ?? "") ?? 0
+        saved?.episode ?? number ?? Double(key?.split(separator:"-").dropLast().last.map(String.init) ?? "") ?? 0
     }
     var key: String?
     var filename: String?

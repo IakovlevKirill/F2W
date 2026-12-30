@@ -36,11 +36,9 @@ extension Model {
         guard let action=skipAction else{return}
         if action=="Пропустить заставку" {seek(Double(intervals[0]+intervals[1]))}
         else {
-            let next=nextVideo
-            if let key=watching?.key {position[key]=0;UserDefaults.standard.set(position,forKey:"positions")}
-            watching=nil
-            leavePlayer()
-            if let next {play(next,reset:true)}
+            let finished=watching?.key
+            if let next=nextVideo {play(next,reset:true)}else{exitPlayback()}
+            if let finished {position[finished]=0;UserDefaults.standard.set(position,forKey:"positions")}
         }
     }
 }
@@ -65,7 +63,7 @@ struct ResumeTile:View {
                 }
                 Image(systemName:"play.circle.fill").font(.system(size:36)).foregroundStyle(accentInk)
             }.padding(14).background(.white.opacity(0.06),in:RoundedRectangle(cornerRadius:17)).contentShape(Rectangle())
-        }.buttonStyle(.plain)
+        }.buttonStyle(MediaCardStyle(radius:17))
     }
 }
 
@@ -106,7 +104,7 @@ struct PlayerOptions:View {
             Text(L("Интервалы в секундах для этого сезона или видео. Ноль отключает пропуск.")).font(.caption).foregroundStyle(secondaryInk)
             Divider()
             Text(L("Горячие клавиши")).font(.headline)
-            Text(L("Пробел — пауза · ← → 10 с · ↑ ↓ звук · F экран · M без звука · N далее · S пропуск")).foregroundStyle(secondaryInk)
+            Text(L("Пробел — пауза · ← → 10 с · ↑ ↓ звук · F экран · M без звука · P назад · N далее · S пропуск")).foregroundStyle(secondaryInk)
         }.fixedSize(horizontal:false,vertical:true).padding(20).frame(width:380)
     }
 }
@@ -120,6 +118,8 @@ struct PlayerScreen:View {
     @State private var active=Date()
     @State private var window:NSWindow?
     @State private var enteredFull=false
+    @State private var ready=false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     func fullscreen(){
         guard let window else{return}
         enteredFull = !window.styleMask.contains(.fullScreen)
@@ -136,15 +136,23 @@ struct PlayerScreen:View {
         case 126:m.adjustVolume(0.05)
         case 3:if !event.isARepeat {fullscreen()}
         case 46:if !event.isARepeat {m.muted.toggle()}
+        case 35:if !event.isARepeat,let previous=m.previousVideo {m.play(previous)}
         case 45:if !event.isARepeat,let next=m.nextVideo {m.play(next)}
         case 1:if !event.isARepeat {m.skip()}
         case 53:
-            if window?.styleMask.contains(.fullScreen)==true {fullscreen()} else {m.leavePlayer()}
+            if window?.styleMask.contains(.fullScreen)==true {fullscreen()} else {m.exitPlayback()}
         default:return false
         }
         return true
     }
     var show:Bool {options || drag != nil || m.paused || Date().timeIntervalSince(active)<3}
+    var serial:Bool {entry.saved?.episode != nil || m.previousVideo != nil || m.nextVideo != nil}
+    func stepButton(_ file:Entry?,_ icon:String,_ label:String,_ shortcut:String)->some View {
+        Button{if let file {m.play(file)}}label:{
+            Image(systemName:icon).frame(width:34,height:36).contentShape(Rectangle())
+        }.disabled(file==nil).opacity(file==nil ? 0.32:1)
+            .accessibilityLabel(L(label)).help(L(label)+" ("+shortcut+")")
+    }
     var bar:some View{
         VStack(spacing:12){
             HStack{
@@ -154,11 +162,12 @@ struct PlayerScreen:View {
                 })
                 Text(clockText(m.duration)).monospacedDigit()
             }
-            HStack(spacing:18){
+            HStack(spacing:15){
+                if serial {stepButton(m.previousVideo,"backward.end.fill","Предыдущая серия","P")}
                 Button{m.togglePlayback()}label:{Image(systemName:m.paused ? "play.fill":"pause.fill").frame(width:23)}
                 Button{m.seek(m.elapsed-10)}label:{Image(systemName:"gobackward.10")}
                 Button{m.seek(m.elapsed+10)}label:{Image(systemName:"goforward.10")}
-                if let next=m.nextVideo {Button{m.play(next)}label:{Image(systemName:"forward.end.fill")}.help(L("Следующая"))}
+                if serial {stepButton(m.nextVideo,"forward.end.fill","Следующая серия","N")}
                 Button{m.muted.toggle()}label:{Image(systemName:m.muted || m.volume==0 ? "speaker.slash.fill":"speaker.wave.2.fill")}.help(L("Громкость"))
                 Slider(value:Binding(get:{m.muted ? 0:m.volume},set:{m.muted=false;m.volume=$0}),in:0...1).frame(width:105)
                 Spacer()
@@ -172,11 +181,20 @@ struct PlayerScreen:View {
     var body:some View {
         ZStack{
             Color.black
-            Cinema(player:m.player).allowsHitTesting(false)
+            Cinema(player:m.player,ready:$ready).allowsHitTesting(false)
+            ZStack {
+                RadialGradient(colors:[Color(red:0.10,green:0.15,blue:0.22),.black],center:.center,startRadius:0,endRadius:480)
+                VStack(spacing:15) {
+                    ArrowLogo().fill(accentInk).frame(width:40,height:34)
+                    Text(displayTitle(entry.name)).font(.headline).lineLimit(1)
+                    ProgressView().controlSize(.small).accessibilityLabel(L("Открываем видео…"))
+                }.padding(.horizontal,40)
+            }.opacity(ready ? 0:1).allowsHitTesting(false).accessibilityHidden(ready)
+                .animation(reduceMotion || !ready ? nil:.easeOut(duration:0.17),value:ready)
             Color.clear.contentShape(Rectangle()).onTapGesture(count:2){fullscreen()}.onTapGesture{m.togglePlayback()}
             VStack(spacing:0){
                 HStack(spacing:18){
-                    Button{m.leavePlayer()}label:{Label(L("Назад"),systemImage:"chevron.left")}
+                    Button{m.exitPlayback()}label:{Label(L("Назад"),systemImage:"chevron.left")}
                     Text(displayTitle(entry.name)).font(.headline).lineLimit(1)
                     Spacer()
                     Text(entry.versionName).foregroundStyle(secondaryInk).lineLimit(1)

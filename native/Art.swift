@@ -104,3 +104,25 @@ struct Poster:View {
         }.onHover {hover=$0}
     }
 }
+
+// The entire padded label is one accessible button, including the empty space.
+struct MediaCardStyle:ButtonStyle {
+    var radius:CGFloat=14
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var hover=false
+    func makeBody(configuration:Configuration)->some View {
+        let shape=RoundedRectangle(cornerRadius:radius,style:.continuous)
+        configuration.label
+            .contentShape(Rectangle())
+            .overlay {
+                shape.fill(accentInk.opacity(hover ? 0.075:0))
+                    .strokeBorder(accentInk.opacity(hover ? 0.4:0),lineWidth:1)
+                    .allowsHitTesting(false)
+            }
+            .brightness(configuration.isPressed ? -0.07:0)
+            .scaleEffect(reduceMotion ? 1:configuration.isPressed ? 0.995:hover ? 1.004:1)
+            .animation(reduceMotion ? nil:.easeOut(duration:0.14),value:hover)
+            .animation(reduceMotion ? nil:.easeOut(duration:0.08),value:configuration.isPressed)
+            .onHover {hover=$0}
+    }
+}

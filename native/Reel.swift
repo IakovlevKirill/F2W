@@ -33,11 +33,13 @@ struct Reel:App {
 struct Root:View {
     @EnvironmentObject var m:Model
     @FocusState private var focused:Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let nav=[("house.fill","Главная"),("magnifyingglass","Поиск"),("rectangle.stack.fill","Медиатека"),("arrow.down.circle.fill","Загрузки")]
     var body:some View {
-        Group {
+        ZStack {
             if let e=m.watching {
-                PlayerScreen(entry:e)
+                PlayerScreen(entry:e).zIndex(1)
+                    .transition(.asymmetric(insertion:.opacity.combined(with:.scale(scale:0.99)),removal:.opacity))
             } else {
                 HStack(spacing:0) {
                     sidebar
@@ -47,6 +49,7 @@ struct Root:View {
                         if !m.notice.isEmpty {
                             HStack{Text(message(m.notice)).foregroundStyle(.orange);Spacer();Button(L("Закрыть")){m.notice=""}}.padding(.horizontal,30).padding(.bottom,10)
                         }
+                        ScrollViewReader { reader in
                         ScrollView {
                             VStack(alignment:.leading,spacing:22){
                                 switch m.screen {
@@ -68,10 +71,17 @@ struct Root:View {
                                 }
                             }.frame(maxWidth:.infinity,alignment:.leading).padding(.horizontal,30).padding(.bottom,36)
                         }.id(m.screen+String(m.stack.count)+(m.openGroup ?? ""))
+                        .onAppear {
+                            if m.openGroup != nil,let key=m.returnEpisodeKey {
+                                DispatchQueue.main.async {reader.scrollTo(key,anchor:.center)}
+                            }
+                        }
+                        }
                     }.background(LinearGradient(colors:[Color(red:0.105,green:0.111,blue:0.132),Color(red:0.058,green:0.06,blue:0.073)],startPoint:.topLeading,endPoint:.bottomTrailing))
                 }
             }
         }.tint(accentInk)
+        .animation(reduceMotion ? nil:.easeOut(duration:0.16),value:m.watching != nil)
         .background(Button(""){m.leavePlayer();focused=true}.keyboardShortcut("f").hidden())
         .onReceive(NotificationCenter.default.publisher(for:NSWindow.willCloseNotification)) { event in
             if (event.object as? NSWindow)?.title=="F2W" { m.leavePlayer() }
@@ -122,7 +132,7 @@ struct Root:View {
     @ViewBuilder var library:some View {
         if let group=m.openGroup {
             let entries=m.members(group)
-            Button {m.openGroup=nil} label:{Label(L("Вся медиатека"),systemImage:"chevron.left")}
+            Button {m.openGroup=nil;m.returnEpisodeKey=nil} label:{Label(L("Вся медиатека"),systemImage:"chevron.left")}
             if let first=entries.first {
                 HStack(spacing:18) {
                     if let image=cover(first) {Art(source:image).frame(width:96,height:132).clipShape(RoundedRectangle(cornerRadius:12))}
@@ -134,7 +144,11 @@ struct Root:View {
                     }
                 }
             }
-            collection(entries,"Серий пока нет","Загрузите серии в поиске.")
+            LazyVStack(spacing:10){
+                ForEach(entries,id:\.key){e in
+                    ResultRow(e:e).id(e.key ?? "")
+                }
+            }
         } else {
             if m.shelf.isEmpty {collection([],"Пока нет видео","Откройте поиск или добавьте видео с Mac.")}
             ForEach(m.shelf,id:\.key) { e in ShelfRow(e:e) }
@@ -150,17 +164,25 @@ struct Root:View {
     @ViewBuilder var home:some View {
         if let recent=m.resumeEntry { ResumeTile(entry:recent) }
         ZStack(alignment:.bottomLeading) {
-            Art(source:anime ? overlordBanner : banner)
-            LinearGradient(colors:[Color.black.opacity(0.88),Color.black.opacity(0.48),.clear],startPoint:.leading,endPoint:.trailing)
-            LinearGradient(colors:[.clear,Color.black.opacity(0.62)],startPoint:.center,endPoint:.bottom)
+            Button {
+                if let featured {m.play(featured)}else{m.search("Банши")}
+            } label:{
+                ZStack {
+                    Art(source:anime ? overlordBanner : banner)
+                    LinearGradient(colors:[Color.black.opacity(0.88),Color.black.opacity(0.48),.clear],startPoint:.leading,endPoint:.trailing)
+                    LinearGradient(colors:[.clear,Color.black.opacity(0.62)],startPoint:.center,endPoint:.bottom)
+                }
+            }.buttonStyle(MediaCardStyle(radius:22)).accessibilityHidden(true)
             VStack(alignment:.leading,spacing:13){
+                Group {
                 if featured != nil {
                     Label(L("ДОСТУПНО ОФЛАЙН"),systemImage:"checkmark.circle.fill").font(.system(size:11,weight:.bold)).tracking(1.2).foregroundStyle(accentInk)
                 }
                 Text(anime ? L("Повелитель")+" II" : L("Банши")).font(.system(size:56,weight:.heavy)).tracking(-2)
                 Text(anime ? "2018   ·   "+L("Аниме, фэнтези")+"   ·   "+String(featured?.quality ?? 0)+"p" : "2013   ·   "+L("Криминал, драма")+"   ·   18+").foregroundStyle(Color.white.opacity(0.84))
+                }.allowsHitTesting(false)
                 if let e=featured {
-                    Text(featureInfo(e)).font(.system(size:15,weight:.medium))
+                    Text(featureInfo(e)).font(.system(size:15,weight:.medium)).allowsHitTesting(false)
                     HStack(spacing:12){
                         Button {m.play(e)} label:{
                             Label((m.position[e.key ?? ""] ?? 0)>1 ? L("Продолжить") : L("Смотреть"),systemImage:"play.fill")
@@ -194,7 +216,7 @@ struct Root:View {
             Button(L("Все подборки  ›")){m.navigate("Поиск")}.buttonStyle(.plain).foregroundStyle(secondaryInk)
         }
         LazyVGrid(columns:Array(repeating:GridItem(.flexible(),spacing:16,alignment:.top),count:5),spacing:20){
-            ForEach(picks.prefix(5)){ p in Button {m.search(p.query)} label:{Poster(pick:p).id(m.lang+p.id)}.buttonStyle(.plain) }
+            ForEach(picks.prefix(5)){ p in Button {m.search(p.query)} label:{Poster(pick:p).id(m.lang+p.id)}.buttonStyle(MediaCardStyle(radius:13)) }
         }
         if !m.local.isEmpty {
             Text(L("На этом Mac")).font(.title2.bold())
@@ -246,7 +268,7 @@ struct Root:View {
         } else {
             Text(L("Подборки")).font(.title2.bold())
             LazyVGrid(columns:Array(repeating:GridItem(.flexible(),spacing:16,alignment:.top),count:5),spacing:20){
-                ForEach(picks){p in Button{m.search(p.query)} label:{Poster(pick:p).id(m.lang+p.id)}.buttonStyle(.plain)}
+                ForEach(picks){p in Button{m.search(p.query)} label:{Poster(pick:p).id(m.lang+p.id)}.buttonStyle(MediaCardStyle(radius:13))}
             }
             Button(L("Данные сериалов · TVmaze ↗")){m.external("https://www.tvmaze.com/")}.buttonStyle(.plain).foregroundStyle(secondaryInk)
         }
@@ -258,6 +280,7 @@ struct ShelfRow:View {
     let e:Entry
     var body:some View {
         if let g=e.groupKey,m.members(g).count>1 {
+            Button {m.navigate("Медиатека");m.openGroup=g} label:{
             HStack(spacing:16) {
                 if let image=cover(e) {Art(source:image).frame(width:70,height:97).clipShape(RoundedRectangle(cornerRadius:10))}
                 VStack(alignment:.leading,spacing:7) {
@@ -266,8 +289,12 @@ struct ShelfRow:View {
                     Text(verbatim: L("Серий на диске")+"  \(m.members(g).count)  ·  \(e.quality ?? 0)p").foregroundStyle(accentInk)
                 }
                 Spacer()
-                Button(L("Все серии")){m.navigate("Медиатека");m.openGroup=g}.controlSize(.large)
+                HStack(spacing:6){
+                    Text(L("Все серии")).fontWeight(.semibold)
+                    Image(systemName:"chevron.right").font(.caption.bold())
+                }.foregroundStyle(accentInk).padding(.horizontal,16).frame(height:34).background(.white.opacity(0.08),in:Capsule())
             }.padding(14).background(.white.opacity(0.045),in:RoundedRectangle(cornerRadius:14))
+            }.buttonStyle(MediaCardStyle())
         } else {ResultRow(e:e)}
     }
 }
@@ -292,7 +319,21 @@ struct ResultRow:View {
         default:return "Качество"
         }
     }
+    var opensRow:Bool {
+        if cta=="Смотреть" {return true}
+        return !["notice","download","cancel","link"].contains(e.action)
+    }
+    var actionLabel:some View {
+        Text(L(cta)).font(.system(size:13,weight:.semibold)).fixedSize()
+            .padding(.horizontal,16).frame(height:34).background(.white.opacity(0.08),in:Capsule())
+            .foregroundStyle(cta=="Смотреть" ? accentInk:Color.white).contentShape(Capsule())
+    }
     var body:some View {
+        if opensRow {
+            Button {m.action(e)} label:{row}.buttonStyle(MediaCardStyle())
+        }else{row}
+    }
+    var row:some View {
         HStack(spacing:16) {
             if let image=cover(e) {Art(source:image).frame(width:53,height:74).clipShape(RoundedRectangle(cornerRadius:8))}
             else {Image(systemName:e.action=="play" ? "play.rectangle.fill":"film").frame(width:36).font(.title3).foregroundStyle(secondaryInk)}
@@ -308,13 +349,10 @@ struct ResultRow:View {
                 }
             }
             Spacer()
-            if e.action != "notice" {
-                Button {m.action(e)} label:{
-                    Text(L(cta)).font(.system(size:13,weight:.semibold)).fixedSize()
-                        .padding(.horizontal,16).frame(height:34).background(.white.opacity(0.08),in:Capsule())
-                        .foregroundStyle(cta=="Смотреть" ? accentInk:Color.white).contentShape(Capsule())
-                }.buttonStyle(.plain)
+            if opensRow {actionLabel}
+            else if e.action != "notice" {
+                Button {m.action(e)} label:{actionLabel}.buttonStyle(.plain)
             }
-        }.padding(14).background(.white.opacity(0.045),in:RoundedRectangle(cornerRadius:14))
+        }.padding(14).background(e.key != nil && e.key==m.returnEpisodeKey ? accentInk.opacity(0.13):Color.white.opacity(0.045),in:RoundedRectangle(cornerRadius:14))
     }
 }

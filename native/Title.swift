@@ -27,7 +27,7 @@ struct TitleList:View {
                         Label(L("Открыть"),systemImage:"chevron.right").labelStyle(.titleOnly).foregroundStyle(accentInk)
                         Image(systemName:"chevron.right").foregroundStyle(accentInk)
                     }.padding(12).padding(.trailing,8).background(.white.opacity(0.055),in:RoundedRectangle(cornerRadius:15)).contentShape(Rectangle())
-                }.buttonStyle(.plain)
+                }.buttonStyle(MediaCardStyle(radius:15))
             }
         }
     }
@@ -133,18 +133,27 @@ struct TitleDetail:View {
             LazyVStack(spacing:7) {
                 ForEach(episodes,id:\.id){e in
                     let job=m.jobs.first(where:{$0.key==e.key})
+                    let name=isFilm ? title.localizedName:L("Серия")+" "+String(format:"%02d",Int(e.number ?? 0))
+                    if let job,job.status=="ready" {
+                        Button {m.play(job)} label:{
+                            HStack {
+                                Text(name).fontWeight(.semibold)
+                                Spacer()
+                                Label(L("На этом Mac"),systemImage:"checkmark.circle.fill").foregroundStyle(accentInk)
+                                Label(L("Смотреть"),systemImage:"play.fill").fontWeight(.semibold)
+                            }.padding(13).background(.white.opacity(0.045),in:RoundedRectangle(cornerRadius:11))
+                        }.buttonStyle(MediaCardStyle(radius:11))
+                    } else {
                     HStack {
-                        Text(isFilm ? title.localizedName:L("Серия")+" "+String(format:"%02d",Int(e.number ?? 0))).fontWeight(.semibold)
+                        Text(name).fontWeight(.semibold)
                         Spacer()
-                        if job?.status=="ready" {
-                            Label(L("На этом Mac"),systemImage:"checkmark.circle.fill").foregroundStyle(accentInk)
-                            Button(L("Смотреть")){m.action(e)}
-                        } else if let job,job.status != "error" {
+                        if let job,job.status != "error" {
                             Button(L("Загрузки")){m.navigate("Загрузки")}
                         } else if e.action=="download" {
                             Button(L("Скачать")){m.action(e)}
                         } else {Button(L("Повторить")){retry+=1}}
                     }.padding(13).background(.white.opacity(0.045),in:RoundedRectangle(cornerRadius:11))
+                    }
                 }
             }
         }
